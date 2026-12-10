@@ -1,0 +1,228 @@
+{
+  "meta": {
+    "updatedAt": "2026-12-10",
+    "title": "인기·신작 이치방쿠지 라인업",
+    "sourceNote": "상품명·발매일·일본 가격은 반다이스피리츠 공식(1kuji.com) 기준입니다.",
+    "estimateNote": "총 매수와 등급별 수량은 공식 미공개 항목이라 표준 80매 구성으로 가정했고, 중고 시세는 국내 거래 호가를 참고한 값입니다.",
+    "priceNote": "국내 1회 가격은 이치방쿠지 직영점·홍대 매장 기준 12,000~14,000원대(2026-12 확인).",
+    "sources": [
+      "https://1kuji.com/products/kimetsu31",
+      "https://1kuji.com/products/onep105",
+      "https://1kuji.com/products/jujutsu19",
+      "https://1kuji.com/products/shingeki13",
+      "https://1kuji.com/products/chiikawa4"
+    ]
+  },
+  "series": [
+    {
+      "id": "kimetsu-kyodai",
+      "badge": "new",
+      "badgeLabel": "🆕 신작",
+      "title": "귀멸의 칼날 ~형제의 귀~",
+      "titleJp": "一番くじ 鬼滅の刃 ～兄妹の鬼～",
+      "release": "2026-12-21",
+      "releaseLabel": "2026.12.21 발매",
+      "priceJpy": 850,
+      "priceKrw": 13000,
+      "totalTickets": 80,
+      "officialUrl": "https://1kuji.com/products/kimetsu31",
+      "grades": [
+        {
+          "id": "A",
+          "name": "A상",
+          "item": "우즈이 텐겐 MASTERLISE",
+          "qty": 1,
+          "price": 95000
+        },
+        {
+          "id": "B",
+          "name": "B상",
+          "item": "교타로 MASTERLISE",
+          "qty": 2,
+          "price": 55000
+        },
+        {
+          "id": "C",
+          "name": "C상",
+          "item": "쵸코놋코 피규어 (전 7종)",
+          "qty": 6,
+          "price": 12000
+        }
+      ],
+      "lastOne": {
+        "item": "다키 MASTERLISE (약 24cm)",
+        "price": 110000
+      },
+      "low": 3000,
+      "note": "유곽편 테마 · A·B·라스트원 모두 MASTERLISE"
+    },
+    {
+      "id": "onep-animal",
+      "badge": "hot",
+      "badgeLabel": "🔥 HOT",
+      "title": "원피스 ~아니마루 대집합!~",
+      "titleJp": "一番くじ ワンピース～あにまる大集合！～",
+      "release": "2026-11-14",
+      "releaseLabel": "2026.11.14 발매",
+      "priceJpy": 750,
+      "priceKrw": 12000,
+      "totalTickets": 80,
+      "officialUrl": "https://1kuji.com/products/onep105",
+      "grades": [
+        {
+          "id": "A",
+          "name": "A상",
+          "item": "쵸파 멀티 스탠드",
+          "qty": 2,
+          "price": 22000
+        },
+        {
+          "id": "B",
+          "name": "B상",
+          "item": "아니마루 블랭킷",
+          "qty": 2,
+          "price": 18000
+        },
+        {
+          "id": "C",
+          "name": "C상",
+          "item": "아니마루 머그컵 (2종)",
+          "qty": 4,
+          "price": 8000
+        }
+      ],
+      "lastOne": {
+        "item": "카루 빅 인형 (약 40cm)",
+        "price": 55000
+      },
+      "low": 3000,
+      "note": "동물 캐릭터 테마 · 11/14 발매, 12/7 온라인 판매 시작"
+    },
+    {
+      "id": "jujutsu-5th",
+      "badge": "hot",
+      "badgeLabel": "🔥 HOT",
+      "title": "주술회전 5주년 FINAL!",
+      "titleJp": "一番くじ アニメ『呪術廻戦』5周年FINAL！",
+      "release": "2026-09-26",
+      "releaseLabel": "2026.09.26 발매",
+      "priceJpy": 800,
+      "priceKrw": 13000,
+      "totalTickets": 80,
+      "officialUrl": "https://1kuji.com/products/jujutsu19",
+      "grades": [
+        {
+          "id": "A",
+          "name": "A상",
+          "item": "이타도리 유지 MASTERLISE",
+          "qty": 1,
+          "price": 55000
+        },
+        {
+          "id": "B",
+          "name": "B상",
+          "item": "옷코츠 유타 MASTERLISE",
+          "qty": 1,
+          "price": 50000
+        },
+        {
+          "id": "C",
+          "name": "C상",
+          "item": "아크릴 보드 (약 30cm)",
+          "qty": 2,
+          "price": 20000
+        }
+      ],
+      "lastOne": {
+        "item": "고죠 사토루 MASTERLISE (약 17cm)",
+        "price": 160000
+      },
+      "low": 3500,
+      "note": "5주년 마지막 탄 · 라스트원 고죠 호가 16만원대 확인"
+    },
+    {
+      "id": "shingeki-beast",
+      "badge": "hot",
+      "badgeLabel": "🔥 HOT",
+      "title": "진격의 거인 ~짐승의 거인은 내가 잡겠다~",
+      "titleJp": "一番くじ 進撃の巨人 ～獣の巨人は俺が仕留める～",
+      "release": "2025-10-11",
+      "releaseLabel": "2025.10.11 발매",
+      "priceJpy": 850,
+      "priceKrw": 13000,
+      "totalTickets": 80,
+      "officialUrl": "https://1kuji.com/products/shingeki13",
+      "grades": [
+        {
+          "id": "A",
+          "name": "A상",
+          "item": "짐승의 거인 MEGAIMPACT (약 30cm)",
+          "qty": 1,
+          "price": 260000
+        },
+        {
+          "id": "B",
+          "name": "B상",
+          "item": "리바이 MASTERLISE",
+          "qty": 1,
+          "price": 75000
+        },
+        {
+          "id": "C",
+          "name": "C상",
+          "item": "빅 아크릴스탠드 에렌",
+          "qty": 2,
+          "price": 20000
+        }
+      ],
+      "lastOne": {
+        "item": "초대형 거인 MEGAIMPACT (약 45cm)",
+        "price": 300000
+      },
+      "low": 3000,
+      "note": "A상 30cm·라스트원 45cm 대형 피규어 · 미개봉 B상 7~8만원대"
+    },
+    {
+      "id": "chiikawa-yu",
+      "badge": "hot",
+      "badgeLabel": "📦 인기",
+      "title": "치이카와 ~포근포근 치이카와의 목욕탕~",
+      "titleJp": "一番くじ ちいかわ ～なんかほっこり ちいかわの湯～",
+      "release": "2025-09-19",
+      "releaseLabel": "2025.09.19 발매",
+      "priceJpy": 750,
+      "priceKrw": 12000,
+      "totalTickets": 80,
+      "officialUrl": "https://1kuji.com/products/chiikawa4",
+      "grades": [
+        {
+          "id": "A",
+          "name": "A상",
+          "item": "포근포근 목욕탕 소품함 피규어",
+          "qty": 1,
+          "price": 45000
+        },
+        {
+          "id": "B",
+          "name": "B상",
+          "item": "어서오세요★계산대 피규어",
+          "qty": 2,
+          "price": 25000
+        },
+        {
+          "id": "C",
+          "name": "C상",
+          "item": "푸하~! 목욕 후 피규어",
+          "qty": 3,
+          "price": 18000
+        }
+      ],
+      "lastOne": {
+        "item": "함께 호코리♪ 목욕 후 쿠션 (약 60cm)",
+        "price": 55000
+      },
+      "low": 3000,
+      "note": "2026년 신작 없음 · 2025년 9월 최신 탄, 하위상 물량이 많은 구성"
+    }
+  ]
+}
