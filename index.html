@@ -4,36 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>이치방쿠지 손익 계산기 | 취미왕 블로그</title>
-<meta name="description" content="남은 판을 전량 인수할 때의 순손익·환수율과 1·3·5·10회 뽑기 기대값, 상위상 당첨 확률, 손익분기 잔여 매수를 바로 계산합니다.">
-<meta name="theme-color" content="#faf7f0">
-<meta property="og:title" content="이치방쿠지 손익 계산기">
-<meta property="og:description" content="잔여 판 전량 인수 vs N회 뽑기 — 예상 순손익·환수율·손익분기 잔여 매수">
+<meta name="description" content="매장 앞 10초 계산 — 남은 매수와 상위상 개수만 누르면 전량 인수 손익·환수율·1뽑 기댓값이 바로 나옵니다. 시세 직접 수정과 N회 뽑기 확률은 상세 모드에서.">
+<meta name="theme-color" content="#FDF6E8">
+<meta property="og:title" content="이치방쿠지 손익 계산기 — 현장 10초 모드">
+<meta property="og:description" content="남은 매수·상위상 개수만 톡톡. 전량 인수 손익과 1뽑 기댓값을 매장에서 바로.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2316273e'/%3E%3Cpath d='M19 34h62v8a8 8 0 000 16v8H19v-8a8 8 0 000-16z' fill='%23f6f1e6'/%3E%3Cpath d='M50 38v24' stroke='%2316273e' stroke-width='4' stroke-dasharray='4 5'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23E11D48'/%3E%3Cpath d='M18 34h64v8a8 8 0 000 16v8H18v-8a8 8 0 000-16z' fill='%23FFF6E2'/%3E%3Cpath d='M50 38v24' stroke='%23E11D48' stroke-width='4' stroke-dasharray='4 5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Jua&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip-link" href="#main">본문으로 바로가기</a>
 
 <header class="site-head">
+  <div class="awning" aria-hidden="true"></div>
   <div class="wrap head-inner">
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 52 52" width="34" height="34" focusable="false">
-          <path d="M6 16h40v7a5 5 0 000 10v7H6v-7a5 5 0 000-10z" fill="#f6f1e6"/>
-          <path d="M26 19v14" stroke="#16273e" stroke-width="3" stroke-dasharray="3 4" stroke-linecap="round"/>
-          <path d="M11 23h6M11 29h6M35 23h6M35 29h6" stroke="#d1503c" stroke-width="2.2" stroke-linecap="round"/>
+        <svg viewBox="0 0 52 52" width="30" height="30" focusable="false">
+          <path d="M6 16h40v7a5 5 0 000 10v7H6v-7a5 5 0 000-10z" fill="#FFF6E2"/>
+          <path d="M26 19v14" stroke="#E11D48" stroke-width="3" stroke-dasharray="3 4" stroke-linecap="round"/>
+          <path d="M11 23h6M11 29h6M35 23h6M35 29h6" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round"/>
         </svg>
       </span>
       <div class="brand-text">
         <p class="eyebrow">KUJI P&amp;L · 취미왕 웹툴</p>
         <h1>이치방쿠지 <em>손익 계산기</em></h1>
-        <p class="head-sub">잔여 판 전량 인수 vs N회 뽑기 — 숫자로 비교</p>
       </div>
     </div>
-    <p class="head-note"><span class="dot" aria-hidden="true"></span>시세 직접 입력 · 비공식 팬 계산기</p>
+    <p class="head-note"><span class="dot" aria-hidden="true"></span>매장 앞 10초 모드 · 비공식 팬 계산기</p>
   </div>
 </header>
 
@@ -52,51 +55,38 @@
 
 <section class="panel is-active" id="panel-calc" role="tabpanel" aria-labelledby="tab-calc">
 
-  <div class="wrap">
-    <div class="loaded-bar" id="loaded-bar" hidden>
-      <span class="lb-label">불러온 구성</span>
-      <b id="loaded-title">시리즈</b>
-      <button type="button" class="lb-clear" id="loaded-clear">직접 입력</button>
-    </div>
-  </div>
-
-  <!-- ================= 실시간 판정 ================= -->
+  <!-- ================= 판정 티켓 ================= -->
   <section class="wrap">
     <div class="verdict is-red" id="verdict">
-      <div class="verdict-grid-lines" aria-hidden="true"></div>
-      <div class="verdict-top">
-        <p class="verdict-label">잔여 <b id="vp-remain">80</b>매 전량 인수 시 예상 순손익</p>
-        <span class="badge" id="state-badge">🔴 과금 주의</span>
+      <div class="vt-top">
+        <span class="vt-tag">KUJI TICKET</span>
+        <span class="vt-no" id="vt-no">NO. 1080</span>
+        <span class="badge" id="state-badge">🔴 패스 권장</span>
       </div>
-      <p class="verdict-value" id="net-value">-<span>304,000</span><small>원</small></p>
-      <p class="verdict-sub" id="net-sub">총 비용 960,000원 · 기대 회수 656,000원</p>
 
-      <div class="gauge" role="img" aria-labelledby="gauge-label">
-        <div class="gauge-track">
-          <span class="gauge-fill" id="gauge-fill" style="width:45.5%"></span>
-          <span class="gauge-mark" aria-hidden="true"><i></i>본전 100%</span>
-        </div>
-      </div>
-      <p class="gauge-label" id="gauge-label"><b id="rate-value">68.3%</b> 환수율 · 입력한 시세 기준</p>
+      <p class="verdict-label">지금 <b id="vp-remain">80</b>매 전량 인수하면 <span class="vl-rate">환수율 <b id="rate-value">68.3%</b></span></p>
+      <p class="verdict-value" id="net-value">-304,000<small>원</small><span class="vword">손해</span></p>
+
+      <div class="vt-perf" aria-hidden="true"><i class="notch notch-l"></i><i class="notch notch-r"></i></div>
 
       <div class="verdict-cells">
         <div class="v-cell">
-          <span class="v-key">1뽑 기댓값</span>
-          <b class="v-val" id="ev-value">8,200<small>원</small></b>
+          <span class="v-key">인수 비용</span>
+          <b class="v-val" id="cost-value">960,000<small>원</small></b>
         </div>
         <div class="v-cell">
-          <span class="v-key">총 기대 회수</span>
+          <span class="v-key">예상 회수</span>
           <b class="v-val" id="recovery-value">656,000<small>원</small></b>
         </div>
         <div class="v-cell">
-          <span class="v-key">잔여 매수</span>
-          <b class="v-val" id="remain-value">80<small>매</small></b>
+          <span class="v-key">1뽑 기댓값</span>
+          <b class="v-val" id="ev-value">8,200<small>원</small></b>
         </div>
       </div>
 
       <div class="verdict-actions">
         <button type="button" class="copy-btn" id="copy-result" aria-label="현재 판 계산 결과를 한 줄로 복사">
-          <span class="copy-ico" aria-hidden="true">📋</span><span class="copy-label" id="copy-label">현재 판 결과 한 줄 복사</span>
+          <span class="copy-ico" aria-hidden="true">📋</span><span class="copy-label" id="copy-label">결과 복사</span>
         </button>
       </div>
     </div>
@@ -106,226 +96,291 @@
   <section class="wrap">
     <div class="promo-strip">
       <a class="promo-btn" data-coupang-slot="price-compare" rel="sponsored noopener noreferrer" target="_blank"
-         href="https://www.coupang.com/np/search?q=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%80%20%ED%94%BC%EA%B7%9C%EC%96%B4">
+         href="https://link.coupang.com/a/jnblFXG0pE">
         <span class="pb-emoji" aria-hidden="true">🛒</span>
         <span class="pb-body">
-          <b>뽑기 전에 온라인 단품 시세 비교하기</b>
-          <small>원하는 상만 골라 사는 게 더 쌀 수 있어요</small>
+          <b>단품 시세 비교</b>
+          <small>뽑기 전 가격 확인</small>
         </span>
-        <span class="pb-tag" id="promo-tag">지금 비교 추천</span>
       </a>
       <a class="promo-btn" data-coupang-slot="display-case" rel="sponsored noopener noreferrer" target="_blank"
-         href="https://www.coupang.com/np/search?q=%EC%95%84%ED%81%AC%EB%A6%B4%20%EC%A7%84%EC%97%B4%EC%9E%A5">
+         href="https://link.coupang.com/a/jnbu4hLRVQ">
         <span class="pb-emoji" aria-hidden="true">✨</span>
         <span class="pb-body">
-          <b>피규어 먼지 차단 아크릴 진열장 보기</b>
-          <small>뽑은 상을 먼지 없이 보관하는 방법</small>
+          <b>아크릴 진열장</b>
+          <small>뽑은 상 보관</small>
         </span>
       </a>
     </div>
     <p class="promo-note">
       <span class="promo-hint" id="promo-hint">환수율을 계산하고 있어요.</span>
-      이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+      쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.
     </p>
   </section>
 
-  <!-- ================= 01 기본 판 정보 ================= -->
+  <!-- ================= 3단계 간편 입력 ================= -->
   <section class="wrap">
-    <div class="card" id="sec-basic">
-      <div class="card-head">
-        <h2><span class="num">01</span>기본 판 정보</h2>
-        <p>현황판에 적힌 가격과 남은 매수를 그대로 입력하세요.</p>
-      </div>
+    <ol class="steps">
 
-      <div class="preset-row" role="group" aria-label="예시 구성 프리셋">
-        <button type="button" class="preset is-active" data-preset="standard">표준 80매 (12,000원)</button>
-        <button type="button" class="preset" data-preset="large">대형 피규어 85매 (13,000원)</button>
-        <button type="button" class="preset" data-preset="mini">미니 70매 (10,000원)</button>
-        <button type="button" class="preset preset-reset" data-preset="reset">초기화</button>
-      </div>
-      <p class="preset-note">* 프리셋은 예시 구성입니다. 매장 판의 실제 등급 수량·시세로 바꿔 쓰세요.</p>
-
-      <div class="field-grid">
-        <label class="field">
-          <span class="field-label">1회 가격</span>
-          <span class="input-money">
-            <input type="text" id="in-price" inputmode="numeric" value="12,000" autocomplete="off" aria-label="1회 가격(원)">
-            <span class="unit">원</span>
-          </span>
-        </label>
-        <label class="field">
-          <span class="field-label">총 매수</span>
-          <span class="input-money">
-            <input type="number" id="in-total" inputmode="numeric" min="1" max="999" step="1" value="80" aria-label="총 매수">
-            <span class="unit">매</span>
-          </span>
-        </label>
-        <label class="field">
-          <span class="field-label">이미 뽑은 횟수 <em>선택</em></span>
-          <span class="input-money">
-            <input type="number" id="in-drawn" inputmode="numeric" min="0" max="999" step="1" value="0" aria-label="이미 뽑은 횟수">
-            <span class="unit">회</span>
-          </span>
-        </label>
-      </div>
-
-      <div class="remain-block">
-        <div class="remain-head">
-          <span class="remain-title">현재 남은 매수</span>
-          <span class="remain-pct" id="remain-pct">판의 100%</span>
+      <li class="step-card" id="step-1">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">1</span>
+          <h2 class="step-title">시리즈 · 1회 가격<svg class="step-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 8h18v2.6a2.4 2.4 0 000 4.8V18H3v-2.6a2.4 2.4 0 000-4.8z"/><path d="M12 9.6v4.8" stroke-width="1.5" stroke-dasharray="1.6 2"/></svg></h2>
+          <span class="step-hint" id="step1-hint">표준 80매</span>
         </div>
-        <div class="stepper stepper-lg" role="group" aria-label="남은 매수 조정">
-          <button type="button" data-remain="-5" aria-label="남은 매수 5장 줄이기">-5</button>
-          <button type="button" data-remain="-1" aria-label="남은 매수 1장 줄이기">-1</button>
+
+        <div class="chip-row" id="price-chips">
+          <button type="button" class="pchip is-active" data-price-preset="standard">
+            <span class="pchip-k">직접</span><b>12,000원</b>
+          </button>
+          <button type="button" class="pchip" data-price-preset="large">
+            <span class="pchip-k">직접</span><b>13,000원</b>
+          </button>
+        </div>
+
+        <div class="chip-scroll" id="series-chips" role="group" aria-label="인기 시리즈 구성 불러오기">
+          <span class="schip-empty">라인업 불러오는 중…</span>
+        </div>
+      </li>
+
+      <li class="step-card" id="step-2">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">2</span>
+          <h2 class="step-title">지금 남은 매수<svg class="step-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="7.5" y="3" width="10" height="14" rx="2"/><path d="M4.5 7.5V19a2 2 0 002 2h9"/><path d="M10.5 8h4"/></svg></h2>
+          <span class="step-hint" id="remain-pct">판의 100%</span>
+        </div>
+
+        <div class="remain-big">
           <input type="number" id="in-remain" inputmode="numeric" min="0" max="999" step="1" value="80" aria-label="현재 남은 매수">
-          <button type="button" data-remain="+1" aria-label="남은 매수 1장 늘리기">+1</button>
-          <button type="button" data-remain="+5" aria-label="남은 매수 5장 늘리기">+5</button>
+          <span class="rb-unit">매</span>
         </div>
-        <div class="remain-bar" aria-hidden="true"><span id="remain-bar-fill" style="width:100%"></span></div>
-        <p class="remain-foot" id="remain-foot">뽑은 0회 · 사용 0원 · 남은 80매</p>
-      </div>
-    </div>
+
+        <div class="quick-grid" role="group" aria-label="남은 매수 빠른 조정">
+          <button type="button" data-remain="-10" aria-label="남은 매수 10매 줄이기">−10</button>
+          <button type="button" data-remain="-5" aria-label="남은 매수 5매 줄이기">−5</button>
+          <button type="button" data-remain="-1" aria-label="남은 매수 1매 줄이기">−1</button>
+          <button type="button" data-remain="+1" aria-label="남은 매수 1매 늘리기">+1</button>
+          <button type="button" data-remain="+5" aria-label="남은 매수 5매 늘리기">+5</button>
+          <button type="button" data-remain="+10" aria-label="남은 매수 10매 늘리기">+10</button>
+        </div>
+
+        <p class="step-foot" id="remain-foot">총 80매 중 80매 남음 · 뽑은 0회</p>
+      </li>
+
+      <li class="step-card" id="step-3">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">3</span>
+          <h2 class="step-title">남은 상위상 개수<svg class="step-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 8l8-3 8 3v8l-8 3-8-3z"/><path d="M4 8l8 3 8-3M12 11v8"/></svg></h2>
+          <span class="step-hint">시세 자동</span>
+        </div>
+
+        <div class="gcard-list" id="simple-grades"></div>
+
+        <div class="gcard gcard-last" id="simple-last">
+          <span class="gbadge gb-last" aria-hidden="true"><b>LAST</b><small>ONE</small></span>
+          <div class="ginfo">
+            <b class="gname">라스트원</b>
+            <span class="gmeta"><span id="simple-last-price">90,000원</span> · 전량 인수 보너스</span>
+          </div>
+          <div class="toggle toggle-sm" role="group" aria-label="라스트원상 포함 여부">
+            <button type="button" data-last="1" class="is-on" aria-pressed="true">포함</button>
+            <button type="button" data-last="0" aria-pressed="false">없음</button>
+          </div>
+        </div>
+
+        <p class="step-warn" id="simple-warn" hidden>상위상 개수 합이 남은 매수보다 많아요. 수량을 맞춰 주세요.</p>
+        <p class="step-foot" id="simple-foot">A·B·C 16매 · 시세 합 310,000원 · 하위상 64매 × 4,000원</p>
+      </li>
+    </ol>
   </section>
 
-  <!-- ================= 02 등급별 잔여 · 시세 ================= -->
+  <!-- ================= 상세 모드 ================= -->
   <section class="wrap">
-    <div class="card" id="sec-grades">
-      <div class="card-head">
-        <h2><span class="num">02</span>등급별 잔여 수량 &amp; 시세</h2>
-        <p>상위상이 몇 개 남았는지가 계산의 핵심입니다.</p>
-      </div>
+    <div class="detail-box">
+      <button type="button" class="detail-toggle" id="detail-toggle" aria-expanded="false" aria-controls="detail-body">
+        <span class="dt-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+            <path d="M3 8h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"/>
+            <path d="M12 8v11" stroke-dasharray="2 2.4"/>
+          </svg>
+        </span>
+        <span class="dt-label">상세 모드 · 시세 직접 수정 · N회 뽑기 확률</span>
+        <span class="dt-caret" aria-hidden="true">▾</span>
+      </button>
 
-      <div class="grade-table">
-        <div class="grade-head" aria-hidden="true">
-          <span>등급</span><span>남은 수량</span><span>중고 시세</span><span>1뽑 확률</span>
+      <div class="detail-body" id="detail-body" hidden>
+
+        <div class="card" id="sec-basic">
+          <div class="card-head">
+            <h2><span class="num">01</span>판 정보</h2>
+            <p>현황판의 총 매수와 이미 뽑은 횟수를 그대로.</p>
+          </div>
+          <div class="field-grid">
+            <label class="field">
+              <span class="field-label">1회 가격</span>
+              <span class="input-money">
+                <input type="text" id="in-price" inputmode="numeric" value="12,000" autocomplete="off" aria-label="1회 가격(원)">
+                <span class="unit">원</span>
+              </span>
+            </label>
+            <label class="field">
+              <span class="field-label">총 매수</span>
+              <span class="input-money">
+                <input type="number" id="in-total" inputmode="numeric" min="1" max="999" step="1" value="80" aria-label="총 매수">
+                <span class="unit">매</span>
+              </span>
+            </label>
+            <label class="field">
+              <span class="field-label">이미 뽑은 횟수 <em>선택</em></span>
+              <span class="input-money">
+                <input type="number" id="in-drawn" inputmode="numeric" min="0" max="999" step="1" value="0" aria-label="이미 뽑은 횟수">
+                <span class="unit">회</span>
+              </span>
+            </label>
+          </div>
         </div>
-        <div class="grade-list" id="grade-rows"></div>
-      </div>
 
-      <div class="grade-warn" id="grade-warn" hidden>
-        <b>확인 필요</b> 등급 잔여 수량 합이 남은 매수보다 큽니다. 하위상 회수는 0으로 계산됩니다.
-      </div>
+        <div class="card" id="sec-grades">
+          <div class="card-head">
+            <h2><span class="num">02</span>등급별 잔여 · 시세</h2>
+            <p>상위상이 몇 개 남았는지가 계산의 핵심입니다.</p>
+          </div>
 
-      <button type="button" class="add-row" id="add-grade">+ 등급 행 추가 (D상·E상)</button>
+          <div class="grade-table">
+            <div class="grade-head" aria-hidden="true">
+              <span>등급</span><span>남은 수량</span><span>중고 시세</span><span>1뽑 확률</span>
+            </div>
+            <div class="grade-list" id="grade-rows"></div>
+          </div>
 
-      <div class="last-block" id="last-block">
-        <div class="last-head">
-          <span class="chip chip-last">라스트원</span>
-          <p class="last-sub">마지막 1장을 인수할 때만 받는 보너스</p>
+          <div class="grade-warn" id="grade-warn" hidden>
+            <b>확인 필요</b> 등급 잔여 수량 합이 남은 매수보다 큽니다. 하위상 회수는 0으로 계산됩니다.
+          </div>
+
+          <button type="button" class="add-row" id="add-grade">+ 등급 행 추가 (D상·E상)</button>
+
+          <div class="last-block" id="last-block">
+            <div class="last-head">
+              <span class="chip chip-last">라스트원</span>
+              <p class="last-sub">마지막 1장을 인수할 때만 받는 보너스</p>
+            </div>
+            <div class="last-fields">
+              <div class="last-toggle">
+                <span class="mini-label">포함 여부</span>
+                <div class="toggle" role="group" aria-label="라스트원상 포함 여부">
+                  <button type="button" data-last="1" class="is-on" aria-pressed="true">포함 (1)</button>
+                  <button type="button" data-last="0" aria-pressed="false">없음 (0)</button>
+                </div>
+              </div>
+              <div class="last-price">
+                <span class="mini-label">중고 시세(원)</span>
+                <span class="input-money">
+                  <input type="text" id="in-last-price" inputmode="numeric" value="90,000" autocomplete="off" aria-label="라스트원상 중고 시세">
+                  <span class="unit">원</span>
+                </span>
+              </div>
+            </div>
+            <p class="last-note">라스트원상은 잔여 1장을 포함해 판을 전부 인수할 때 지급되므로 N회 뽑기 기대값에는 넣지 않습니다.</p>
+          </div>
+
+          <div class="low-block">
+            <label class="low-field">
+              <span class="field-label">하위상 평균 시세</span>
+              <span class="input-money">
+                <input type="text" id="in-low" inputmode="numeric" value="4,000" autocomplete="off" aria-label="하위상 평균 시세(원)">
+                <span class="unit">원</span>
+              </span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="in-include-low" checked>
+              <span>하위상 회수액 계산에 포함</span>
+            </label>
+          </div>
+          <p class="low-summary" id="low-summary">상위상 잔여 16매 · 하위상 64매 × 4,000원</p>
         </div>
-        <div class="last-fields">
-          <div class="last-toggle">
-            <span class="mini-label">포함 여부</span>
-            <div class="toggle" role="group" aria-label="라스트원상 포함 여부">
-              <button type="button" data-last="1" class="is-on" aria-pressed="true">포함 (1)</button>
-              <button type="button" data-last="0" aria-pressed="false">없음 (0)</button>
+
+        <div class="card" id="sec-n">
+          <div class="card-head">
+            <h2><span class="num">03</span>N회 뽑기 확률</h2>
+            <p>전량 인수 대신 몇 번만 뽑을 때의 기댓값.</p>
+          </div>
+          <p class="sub-note">라스트원상은 잔여를 전부 인수할 때만 받는 보너스라 N회 기대값에서는 제외했습니다.</p>
+          <div class="n-grid" id="n-grid">
+            <div class="n-card">
+              <div class="n-top"><b>1회<small id="n-note-1"></small></b><span id="n-cost-1">—</span></div>
+              <p class="n-line"><span>기대 회수</span><b id="n-rec-1">—</b></p>
+              <p class="n-line"><span>기대 손익</span><b id="n-net-1">—</b></p>
+              <div class="n-prob"><span>상위상 1개+</span><b id="n-prob-1">—</b></div>
+            </div>
+            <div class="n-card">
+              <div class="n-top"><b>3회<small id="n-note-3"></small></b><span id="n-cost-3">—</span></div>
+              <p class="n-line"><span>기대 회수</span><b id="n-rec-3">—</b></p>
+              <p class="n-line"><span>기대 손익</span><b id="n-net-3">—</b></p>
+              <div class="n-prob"><span>상위상 1개+</span><b id="n-prob-3">—</b></div>
+            </div>
+            <div class="n-card">
+              <div class="n-top"><b>5회<small id="n-note-5"></small></b><span id="n-cost-5">—</span></div>
+              <p class="n-line"><span>기대 회수</span><b id="n-rec-5">—</b></p>
+              <p class="n-line"><span>기대 손익</span><b id="n-net-5">—</b></p>
+              <div class="n-prob"><span>상위상 1개+</span><b id="n-prob-5">—</b></div>
+            </div>
+            <div class="n-card">
+              <div class="n-top"><b>10회<small id="n-note-10"></small></b><span id="n-cost-10">—</span></div>
+              <p class="n-line"><span>기대 회수</span><b id="n-rec-10">—</b></p>
+              <p class="n-line"><span>기대 손익</span><b id="n-net-10">—</b></p>
+              <div class="n-prob"><span>상위상 1개+</span><b id="n-prob-10">—</b></div>
             </div>
           </div>
-          <div class="last-price">
-            <span class="mini-label">중고 시세(원)</span>
-            <span class="input-money">
-              <input type="text" id="in-last-price" inputmode="numeric" value="90,000" autocomplete="off" aria-label="라스트원상 중고 시세">
-              <span class="unit">원</span>
-            </span>
+        </div>
+
+        <div class="card" id="sec-compare">
+          <div class="card-head">
+            <h2><span class="num">04</span>전량 인수 내역</h2>
+            <p>총 비용과 회수 항목을 한 줄씩.</p>
           </div>
-        </div>
-        <p class="last-note">라스트원상은 잔여 1장을 포함해 판을 전부 인수할 때 지급되므로 N회 뽑기 기대값에는 넣지 않습니다.</p>
-      </div>
 
-      <div class="low-block">
-        <label class="low-field">
-          <span class="field-label">하위상 평균 시세</span>
-          <span class="input-money">
-            <input type="text" id="in-low" inputmode="numeric" value="4,000" autocomplete="off" aria-label="하위상 평균 시세(원)">
-            <span class="unit">원</span>
-          </span>
-        </label>
-        <label class="check">
-          <input type="checkbox" id="in-include-low" checked>
-          <span>하위상 회수액 계산에 포함</span>
-        </label>
-      </div>
-      <p class="low-summary" id="low-summary">상위상 잔여 16매 · 하위상 64매 × 4,000원</p>
-    </div>
-  </section>
+          <dl class="cmp-table">
+            <div class="cmp-row">
+              <dt>총 비용 <span id="cmp-cost-formula">12,000원 × 80매</span></dt>
+              <dd id="cmp-cost">960,000원</dd>
+            </div>
+            <div class="cmp-row">
+              <dt>상위상 회수 <span id="cmp-top-formula">A·B·C 합계</span></dt>
+              <dd id="cmp-top">310,000원</dd>
+            </div>
+            <div class="cmp-row">
+              <dt>라스트원상</dt>
+              <dd id="cmp-last">90,000원</dd>
+            </div>
+            <div class="cmp-row">
+              <dt>하위상 회수 <span id="cmp-low-formula">64매 × 4,000원</span></dt>
+              <dd id="cmp-low">256,000원</dd>
+            </div>
+            <div class="cmp-row">
+              <dt>기대 회수 합계</dt>
+              <dd id="cmp-recovery">656,000원</dd>
+            </div>
+            <div class="cmp-row cmp-total">
+              <dt>예상 순손익</dt>
+              <dd id="cmp-net">-304,000원</dd>
+            </div>
+          </dl>
 
-  <!-- ================= 03 전량 인수 vs N회 ================= -->
-  <section class="wrap">
-    <div class="card" id="sec-compare">
-      <div class="card-head">
-        <h2><span class="num">03</span>전량 인수 vs N회 뽑기</h2>
-        <p>같은 판을 어떻게 사느냐로 손익이 갈립니다.</p>
-      </div>
+          <div class="breakeven">
+            <div class="be-top">
+              <p class="be-label">손익분기 잔여 매수</p>
+              <p class="be-value"><b id="be-num">42</b>매</p>
+            </div>
+            <p class="be-desc" id="be-desc">남은 매수가 42매 이하로 줄면 전량 인수가 본전 이상입니다.</p>
+            <p class="be-sub" id="be-sub">현재 80매 · 38매 더 줄어야 본전</p>
+          </div>
+          <p class="formula-note">
+            계산식 — 상위상 회수 Σ(잔여 × 시세) + 라스트원 + 하위상 × 평균 시세, 비용 = 잔여 × 1회 가격.
+            N회 상위상 1개 이상 확률 = 1 − ((남은 매수 − 상위상 잔여) ÷ 남은 매수)<sup>N</sup>
+          </p>
+        </div>
 
-      <h3 class="sub-title">전량 인수(털기)</h3>
-      <dl class="cmp-table">
-        <div class="cmp-row">
-          <dt>총 비용 <span id="cmp-cost-formula">12,000원 × 80매</span></dt>
-          <dd id="cmp-cost">960,000원</dd>
-        </div>
-        <div class="cmp-row">
-          <dt>상위상 회수 <span id="cmp-top-formula">A·B·C 합계</span></dt>
-          <dd id="cmp-top">310,000원</dd>
-        </div>
-        <div class="cmp-row">
-          <dt>라스트원상</dt>
-          <dd id="cmp-last">90,000원</dd>
-        </div>
-        <div class="cmp-row">
-          <dt>하위상 회수 <span id="cmp-low-formula">64매 × 4,000원</span></dt>
-          <dd id="cmp-low">256,000원</dd>
-        </div>
-        <div class="cmp-row">
-          <dt>기대 회수 합계</dt>
-          <dd id="cmp-recovery">656,000원</dd>
-        </div>
-        <div class="cmp-row cmp-total">
-          <dt>예상 순손익</dt>
-          <dd id="cmp-net">-304,000원</dd>
-        </div>
-      </dl>
-
-      <h3 class="sub-title">N회만 뽑을 때</h3>
-      <p class="sub-note">라스트원상은 잔여를 전부 인수할 때만 받는 보너스라 N회 기대값에서는 제외했습니다.</p>
-      <div class="n-grid" id="n-grid">
-        <div class="n-card">
-          <div class="n-top"><b>1회<small id="n-note-1"></small></b><span id="n-cost-1">—</span></div>
-          <p class="n-line"><span>기대 회수</span><b id="n-rec-1">—</b></p>
-          <p class="n-line"><span>기대 손익</span><b id="n-net-1">—</b></p>
-          <div class="n-prob"><span>상위상 1개+</span><b id="n-prob-1">—</b></div>
-        </div>
-        <div class="n-card">
-          <div class="n-top"><b>3회<small id="n-note-3"></small></b><span id="n-cost-3">—</span></div>
-          <p class="n-line"><span>기대 회수</span><b id="n-rec-3">—</b></p>
-          <p class="n-line"><span>기대 손익</span><b id="n-net-3">—</b></p>
-          <div class="n-prob"><span>상위상 1개+</span><b id="n-prob-3">—</b></div>
-        </div>
-        <div class="n-card">
-          <div class="n-top"><b>5회<small id="n-note-5"></small></b><span id="n-cost-5">—</span></div>
-          <p class="n-line"><span>기대 회수</span><b id="n-rec-5">—</b></p>
-          <p class="n-line"><span>기대 손익</span><b id="n-net-5">—</b></p>
-          <div class="n-prob"><span>상위상 1개+</span><b id="n-prob-5">—</b></div>
-        </div>
-        <div class="n-card">
-          <div class="n-top"><b>10회<small id="n-note-10"></small></b><span id="n-cost-10">—</span></div>
-          <p class="n-line"><span>기대 회수</span><b id="n-rec-10">—</b></p>
-          <p class="n-line"><span>기대 손익</span><b id="n-net-10">—</b></p>
-          <div class="n-prob"><span>상위상 1개+</span><b id="n-prob-10">—</b></div>
-        </div>
       </div>
-
-      <div class="breakeven">
-        <div class="be-top">
-          <p class="be-label">손익분기 잔여 매수</p>
-          <p class="be-value"><b id="be-num">42</b>매</p>
-        </div>
-        <p class="be-desc" id="be-desc">남은 매수가 42매 이하로 줄면 전량 인수가 본전 이상입니다.</p>
-        <p class="be-sub" id="be-sub">현재 80매 · 38매 더 줄어야 본전</p>
-      </div>
-      <p class="formula-note">
-        계산식 — 상위상 회수 Σ(잔여 × 시세) + 라스트원 + 하위상 × 평균 시세, 비용 = 잔여 × 1회 가격.
-        N회 상위상 1개 이상 확률 = 1 − ((남은 매수 − 상위상 잔여) ÷ 남은 매수)<sup>N</sup>
-      </p>
     </div>
   </section>
 
@@ -335,7 +390,7 @@
       <div class="ad-frame" id="ad-frame">
         <script src="https://ads-partners.coupang.com/g.js"></script>
         <script>
-          new PartnersCoupang.G({"id":1061131,"template":"carousel","trackingCode":"AF6264525","width":"680","height":"140","tsource":""});
+          new PartnersCoupang.G({"id":1065076,"template":"carousel","trackingCode":"AF6264525","width":"680","height":"140","tsource":""});
         </script>
       </div>
       <p class="ad-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>

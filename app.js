@@ -1,5 +1,5 @@
 /* =========================================================
-   이치방쿠지 손익 계산기 — app.js
+   이치방쿠지 손익 계산기 — app.js  (2026-12-11 현장 간편 모드)
    계산 규칙
    - 회수액 = Σ(등급 잔여 × 시세) + 라스트원상 + (남은 매수 − 상위상 합) × 하위상 평균
    - 라스트원상은 잔여를 전부 인수할 때만 지급 → N회 기대값에서는 제외
@@ -56,7 +56,7 @@
     return /^https:\/\//i.test(s) ? s : '#';
   }
 
-  /* ---------- 프리셋 (예시 구성) ---------- */
+  /* ---------- 기본 구성(1회 가격 칩) ---------- */
   const PRESETS = {
     standard: {
       price: 12000,
@@ -85,20 +85,6 @@
       lastPrice: 120000,
       low: 4500,
       includeLow: true
-    },
-    mini: {
-      price: 10000,
-      total: 70,
-      remain: 70,
-      grades: [
-        { id: 'A', name: 'A상', desc: '피규어', qty: 3, price: 30000 },
-        { id: 'B', name: 'B상', desc: '피규어', qty: 6, price: 18000 },
-        { id: 'C', name: 'C상', desc: '러버·소품', qty: 12, price: 8000 }
-      ],
-      lastOn: true,
-      lastPrice: 55000,
-      low: 3000,
-      includeLow: true
     }
   };
 
@@ -116,6 +102,7 @@
     lastPrice: 0,
     low: 0,
     includeLow: true,
+    loadedSeriesId: null,
     lineup: [],
     lineupMeta: null,
     filter: 'all'
@@ -125,9 +112,87 @@
   let toastTimer = null;
   let copyTimer = null;
 
-  /* ---------- 등급 행 ---------- */
-  const chipClass = (id) => (id === 'A' ? 'chip-a' : id === 'B' ? 'chip-b' : id === 'C' ? 'chip-c' : 'chip-extra');
+  /* ---------- 등급 배지 ---------- */
+  function badgeClass(id) {
+    if (id === 'A') return 'gb-a';
+    if (id === 'B') return 'gb-b';
+    if (id === 'C') return 'gb-c';
+    if (id === 'LAST') return 'gb-last';
+    return 'gb-extra';
+  }
+  function chipClass(id) {
+    if (id === 'A') return 'chip-a';
+    if (id === 'B') return 'chip-b';
+    if (id === 'C') return 'chip-c';
+    return 'chip-extra';
+  }
 
+  /* ---------- 간편 3단계: 등급 타일 ---------- */
+  function renderSimpleGrades() {
+    const box = el('simple-grades');
+    if (!box) return;
+    box.textContent = '';
+    const frag = document.createDocumentFragment();
+
+    state.grades.forEach((g) => {
+      const card = makeEl('div', 'gcard');
+      card.dataset.gcard = g.id;
+
+      card.appendChild(makeEl('span', 'gbadge ' + badgeClass(g.id), g.name));
+
+      const info = makeEl('div', 'ginfo');
+      const line = makeEl('b', 'gname');
+
+      const price = makeEl('span', 'gprice', fmt(g.price) + '원');
+      price.dataset.sprice = g.id;
+      line.appendChild(price);
+
+      const prob = makeEl('span', 'gprob', '—');
+      prob.dataset.sprob = g.id;
+      line.appendChild(prob);
+
+      const out = makeEl('span', 'gout', '종료(0)');
+      line.appendChild(out);
+
+      info.appendChild(line);
+      info.appendChild(makeEl('span', 'gmeta', g.desc || '등급 상품'));
+
+      const stepper = makeEl('div', 'qstepper');
+      const dec = makeEl('button', null, '−');
+      dec.type = 'button';
+      dec.dataset.act = 'dec';
+      dec.dataset.id = g.id;
+      dec.setAttribute('aria-label', g.name + ' 남은 수량 1장 줄이기');
+
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.inputMode = 'numeric';
+      input.min = '0';
+      input.step = '1';
+      input.value = String(g.qty);
+      input.dataset.role = 'qty';
+      input.dataset.id = g.id;
+      input.setAttribute('aria-label', g.name + ' 남은 수량');
+
+      const inc = makeEl('button', null, '+');
+      inc.type = 'button';
+      inc.dataset.act = 'inc';
+      inc.dataset.id = g.id;
+      inc.setAttribute('aria-label', g.name + ' 남은 수량 1장 늘리기');
+
+      stepper.appendChild(dec);
+      stepper.appendChild(input);
+      stepper.appendChild(inc);
+
+      card.appendChild(info);
+      card.appendChild(stepper);
+      frag.appendChild(card);
+    });
+
+    box.appendChild(frag);
+  }
+
+  /* ---------- 상세 모드: 등급 표 ---------- */
   function renderGrades() {
     const box = el('grade-rows');
     if (!box) return;
@@ -212,9 +277,7 @@
   }
 
   function setGradeQty(grade, next) {
-    grade.qty = clampInt(next, 0, state.remain);
-    const input = document.querySelector('[data-role="qty"][data-id="' + grade.id + '"]');
-    if (input && document.activeElement !== input) input.value = String(grade.qty);
+    grade.qty = clampInt(next, 0, 999);
     refresh();
   }
 
@@ -222,17 +285,21 @@
   function syncInputs() {
     el('in-price').value = fmt(state.price);
     el('in-total').value = state.total;
-    el('in-remain').value = state.remain;
     el('in-drawn').value = state.drawn;
     el('in-low').value = fmt(state.low);
+    el('in-last-price').value = fmt(state.lastPrice);
     el('in-include-low').checked = state.includeLow;
+    if (document.activeElement !== el('in-remain')) el('in-remain').value = state.remain;
   }
 
-  function setRemain(value, source) {
-    state.remain = clampInt(value, 0, Math.max(0, state.total));
+  function setRemain(value) {
+    const v = clampInt(value, 0, 999);
+    if (v > state.total) state.total = v;
+    state.remain = v;
     state.drawn = Math.max(0, state.total - state.remain);
-    if (source !== 'remain') el('in-remain').value = state.remain;
-    if (source !== 'drawn') el('in-drawn').value = state.drawn;
+    el('in-total').value = state.total;
+    el('in-drawn').value = state.drawn;
+    if (document.activeElement !== el('in-remain')) el('in-remain').value = state.remain;
     refresh();
   }
 
@@ -246,15 +313,11 @@
     if (block) block.classList.toggle('is-off', !state.lastOn);
     const priceInput = el('in-last-price');
     if (priceInput) priceInput.disabled = !state.lastOn;
+    const simpleLast = el('simple-last');
+    if (simpleLast) simpleLast.classList.toggle('is-out', !state.lastOn);
   }
 
-  /* ---------- 프리셋 ---------- */
-  function setPresetActive(key) {
-    document.querySelectorAll('[data-preset]').forEach((btn) => {
-      btn.classList.toggle('is-active', btn.dataset.preset === key);
-    });
-  }
-
+  /* ---------- 프리셋 · 시리즈 ---------- */
   function applyPreset(key) {
     const p = PRESETS[key] || PRESETS.standard;
     state.price = p.price;
@@ -266,16 +329,80 @@
     state.lastPrice = p.lastPrice;
     state.low = p.low;
     state.includeLow = p.includeLow;
+    state.loadedSeriesId = null;
     syncInputs();
     setLastUi();
     renderGrades();
+    renderSimpleGrades();
     refresh();
-    setPresetActive(key);
-    el('loaded-bar').hidden = true;
   }
 
-  function clearPreset() {
-    setPresetActive('');
+  function applyPriceChip(key) {
+    const p = PRESETS[key] || PRESETS.standard;
+    if (state.loadedSeriesId) {
+      /* 시리즈 구성을 그대로 두고 1회 가격만 교체 */
+      state.price = p.price;
+      syncInputs();
+      refresh();
+      toast('1회 가격을 ' + won(p.price) + '으로 바꿨습니다');
+      return;
+    }
+    applyPreset(key);
+    toast(won(p.price) + ' · 표준 구성으로 세팅했습니다');
+  }
+
+  function loadSeries(id) {
+    const s = state.lineup.find((x) => x.id === id);
+    if (!s) return;
+    state.price = s.priceKrw;
+    state.total = s.totalTickets;
+    state.remain = s.totalTickets;
+    state.drawn = 0;
+    state.grades = s.grades.map((g) => ({ id: g.id, name: g.name, desc: g.item, qty: g.qty, price: g.price }));
+    state.lastOn = !!(s.lastOne && s.lastOne.price > 0);
+    state.lastPrice = s.lastOne ? s.lastOne.price : 0;
+    state.low = s.low || 0;
+    state.includeLow = true;
+    state.loadedSeriesId = s.id;
+    syncInputs();
+    setLastUi();
+    renderGrades();
+    renderSimpleGrades();
+    refresh();
+    switchTab('calc');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    toast('‘' + s.title + '’ 구성을 불러왔습니다');
+  }
+
+  /* ---------- 시리즈 칩 ---------- */
+  function renderSeriesChips() {
+    const box = el('series-chips');
+    if (!box) return;
+    box.textContent = '';
+    if (!state.lineup.length) {
+      box.appendChild(makeEl('span', 'schip-empty', '라인업을 불러오지 못했습니다'));
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    state.lineup.slice(0, 5).forEach((s) => {
+      const b = makeEl('button', 'schip');
+      b.type = 'button';
+      b.dataset.series = s.id;
+      b.appendChild(makeEl('b', null, s.chipLabel || s.title));
+      b.appendChild(makeEl('span', null, fmt(s.priceKrw)));
+      frag.appendChild(b);
+    });
+    box.appendChild(frag);
+  }
+
+  function markChips() {
+    document.querySelectorAll('[data-price-preset]').forEach((btn) => {
+      const p = PRESETS[btn.dataset.pricePreset];
+      btn.classList.toggle('is-active', !state.loadedSeriesId && !!p && p.price === state.price);
+    });
+    document.querySelectorAll('[data-series]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.series === state.loadedSeriesId);
+    });
   }
 
   /* ---------- 계산 + 화면 반영 ---------- */
@@ -293,70 +420,122 @@
     const net = recovery - cost;
     const rate = cost > 0 ? (recovery / cost) * 100 : 0;
     const ev = R > 0 ? recovery / R : 0;
-    // 등급 잔여 합이 남은 매수보다 많으면 계산 자체가 성립하지 않음
     const invalid = R > 0 && topQty > R;
 
-    /* --- 판정 카드 --- */
+    /* --- 티켓 --- */
+    el('vt-no').textContent = 'NO. ' + String(R).padStart(4, '0');
     el('vp-remain').textContent = fmt(R);
-    setUnitText(el('remain-value'), fmt(R), '매');
-    if (invalid) {
-      el('ev-value').textContent = '—';
-      el('recovery-value').textContent = '—';
-      el('net-value').textContent = '—';
+
+    const netNode = el('net-value');
+    netNode.textContent = '';
+    if (R === 0 || invalid) {
+      netNode.appendChild(document.createTextNode('—'));
     } else {
-      setUnitText(el('ev-value'), fmt(ev), '원');
-      setUnitText(el('recovery-value'), fmt(recovery), '원');
-      setUnitText(el('net-value'), (net > 0 ? '+' : net < 0 ? '-' : '') + fmt(Math.abs(net)), '원');
+      const sign = net > 0 ? '+' : net < 0 ? '-' : '';
+      if (sign) {
+        const s = document.createElement('span');
+        s.className = 'vsign';
+        s.textContent = sign;
+        netNode.appendChild(s);
+      }
+      netNode.appendChild(document.createTextNode(fmt(Math.abs(net))));
+      const unit = document.createElement('small');
+      unit.textContent = '원';
+      netNode.appendChild(unit);
+      const word = document.createElement('span');
+      word.className = 'vword';
+      word.textContent = net > 0 ? '이득' : net < 0 ? '손해' : '본전';
+      netNode.appendChild(word);
     }
-    el('net-sub').textContent = invalid
-      ? '등급 잔여 합 ' + fmt(topQty) + '매 > 남은 ' + fmt(R) + '매 — 수량을 먼저 맞춰 주세요'
-      : '총 비용 ' + won(cost) + ' · 기대 회수 ' + won(recovery);
+
+    if (invalid) {
+      el('cost-value').textContent = '—';
+      el('recovery-value').textContent = '—';
+      el('ev-value').textContent = '—';
+    } else {
+      setUnitText(el('cost-value'), fmt(cost), '원');
+      setUnitText(el('recovery-value'), fmt(recovery), '원');
+      setUnitText(el('ev-value'), fmt(ev), '원');
+    }
+
     el('rate-value').textContent = invalid ? '—' : rate.toFixed(1) + '%';
-    el('gauge-fill').style.width = invalid ? '0%' : Math.min(100, Math.max(0, rate / 1.5)) + '%';
 
     let cls = 'is-red';
-    let badge = '🔴 과금 주의';
+    let badge = '🔴 패스 권장';
     if (R === 0) {
       cls = 'is-amber';
       badge = '⚪ 판 종료';
     } else if (invalid) {
       cls = 'is-amber';
-      badge = '⚠️ 구성 확인 필요';
-    } else if (rate >= 100) {
+      badge = '⚠️ 수량 확인';
+    } else if (net > 0) {
       cls = 'is-green';
-      badge = '🟢 이득 구간';
+      badge = '🟢 들어가도 좋음';
     } else if (rate >= 85) {
       cls = 'is-amber';
-      badge = '🟡 본전·취향 구간';
+      badge = '🟡 취향껏';
     }
     const verdict = el('verdict');
     verdict.classList.remove('is-red', 'is-amber', 'is-green');
     verdict.classList.add(cls);
     el('state-badge').textContent = badge;
 
-    /* --- 쿠팡 타깃 버튼 강조 --- */
+    /* --- 쿠팡 타깃 버튼 --- */
     const promoBtn = document.querySelector('[data-coupang-slot="price-compare"]');
     if (promoBtn) promoBtn.classList.toggle('is-emphasis', R > 0 && rate < 85);
     const promoHint = el('promo-hint');
     if (promoHint) {
-      if (R === 0) promoHint.textContent = '판이 끝났다면 다음 판을 기다리거나 단품 시세를 확인해 보세요.';
-      else if (rate < 85) promoHint.textContent = '환수율 ' + rate.toFixed(0) + '% — 뽑기 전에 원하는 상의 단품 가격을 먼저 확인해 보세요.';
-      else if (rate < 100) promoHint.textContent = '환수율 ' + rate.toFixed(0) + '% — 본전 근처입니다. 원하는 상이 있으면 단품이 더 쌀 수 있어요.';
-      else promoHint.textContent = '환수율 ' + rate.toFixed(0) + '% — 이득 구간이지만, 시세 변동을 꼭 확인하세요.';
+      if (R === 0) promoHint.textContent = '판이 끝났다면 다음 판이나 단품 시세를 확인해 보세요.';
+      else if (invalid) promoHint.textContent = '등급 잔여 수량을 먼저 맞춰 주세요.';
+      else if (rate < 85) promoHint.textContent = '환수율 ' + rate.toFixed(0) + '% — 뽑기 전에 원하는 상 단품 가격을 확인해 보세요.';
+      else if (rate < 100) promoHint.textContent = '환수율 ' + rate.toFixed(0) + '% — 본전 근처, 원하는 상은 단품이 더 쌀 수 있어요.';
+      else promoHint.textContent = '환수율 ' + rate.toFixed(0) + '% — 이득 구간이지만 시세 변동을 꼭 확인하세요.';
     }
 
-    /* --- 기본 정보 --- */
+    /* --- 1단계 힌트 --- */
+    el('step1-hint').textContent = fmt(state.total) + '매 · ' + fmt(price) + '원';
+
+    /* --- 2단계 --- */
+    if (document.activeElement !== el('in-remain')) el('in-remain').value = R;
     const remainPct = state.total > 0 ? (R / state.total) * 100 : 0;
     el('remain-pct').textContent = '판의 ' + remainPct.toFixed(0) + '%';
-    el('remain-bar-fill').style.width = Math.min(100, Math.max(0, remainPct)) + '%';
     el('remain-foot').textContent =
-      '뽑은 ' + fmt(state.drawn) + '회 · 사용 ' + won(state.drawn * price) + ' · 남은 ' + fmt(R) + '매';
+      '총 ' + fmt(state.total) + '매 중 ' + fmt(R) + '매 남음 · 뽑은 ' + fmt(state.drawn) + '회';
 
-    /* --- 등급 확률 --- */
+    /* --- 3단계: 등급 타일 --- */
+    document.querySelectorAll('[data-sprice]').forEach((node) => {
+      const g = state.grades.find((x) => x.id === node.dataset.sprice);
+      if (g) node.textContent = fmt(g.price) + '원';
+    });
+    document.querySelectorAll('[data-sprob]').forEach((node) => {
+      const g = state.grades.find((x) => x.id === node.dataset.sprob);
+      if (!g) return;
+      node.textContent = R > 0 ? '· 1뽑 ' + pctText((g.qty / R) * 100) : '· 1뽑 —';
+    });
+    document.querySelectorAll('[data-gcard]').forEach((node) => {
+      const g = state.grades.find((x) => x.id === node.dataset.gcard);
+      node.classList.toggle('is-out', !!g && g.qty === 0);
+    });
+    const simpleLastPrice = el('simple-last-price');
+    if (simpleLastPrice) simpleLastPrice.textContent = fmt(state.lastPrice) + '원';
+    el('simple-warn').hidden = !invalid;
+
+    const names = state.grades.map((g) => g.name).join('·');
+    el('simple-foot').textContent =
+      (names || '상위상') + ' ' + fmt(topQty) + '매 · 시세 합 ' + won(topValue) +
+      ' · 하위 ' + fmt(lowQty) + '매 × ' + won(state.low) + (state.includeLow ? '' : ' (미포함)');
+
+    /* --- 상세: 확률 --- */
     document.querySelectorAll('[data-prob]').forEach((node) => {
       const g = state.grades.find((x) => x.id === node.dataset.prob);
       if (!g) return;
       node.textContent = R > 0 ? pctText((g.qty / R) * 100) : '—';
+    });
+
+    /* --- 상세: 등급 수량 입력 동기화 --- */
+    document.querySelectorAll('[data-role="qty"]').forEach((input) => {
+      const g = state.grades.find((x) => x.id === input.dataset.id);
+      if (g && document.activeElement !== input) input.value = String(g.qty);
     });
 
     el('grade-warn').hidden = !(topQty > R);
@@ -364,24 +543,23 @@
       '상위상 잔여 ' + fmt(topQty) + '매 · 하위상 ' + fmt(lowQty) + '매 × ' + won(state.low) +
       (state.includeLow ? '' : ' (회수 미포함)');
 
-    /* --- 전량 인수 표 --- */
+    /* --- 상세: 전량 인수 표 --- */
     el('cmp-cost-formula').textContent = won(price) + ' × ' + fmt(R) + '매';
     el('cmp-cost').textContent = won(cost);
-    const names = state.grades.filter((g) => g.qty > 0).map((g) => g.name).join('·');
     el('cmp-top-formula').textContent = (names || '상위상') + ' ' + fmt(topQty) + '매';
-    el('cmp-top').textContent = invalid ? '—' : R > 0 ? won(topValue) : '—';
-    el('cmp-last').textContent = invalid ? '—' : !state.lastOn ? '미포함' : R > 0 ? won(lastValue) : '—';
+    el('cmp-top').textContent = invalid || R === 0 ? '—' : won(topValue);
+    el('cmp-last').textContent = !state.lastOn ? '미포함' : R === 0 ? '—' : won(lastValue);
     el('cmp-low-formula').textContent = state.includeLow
       ? fmt(lowQty) + '매 × ' + won(state.low)
       : '회수 미포함';
-    el('cmp-low').textContent = invalid ? '—' : R > 0 ? won(lowValue) : '—';
-    el('cmp-recovery').textContent = invalid ? '—' : won(recovery);
-    const netNode = el('cmp-net');
-    netNode.textContent = invalid ? '—' : signed(net);
-    netNode.classList.toggle('is-neg', !invalid && net < 0);
-    netNode.classList.toggle('is-pos', !invalid && net > 0);
+    el('cmp-low').textContent = invalid || R === 0 ? '—' : won(lowValue);
+    el('cmp-recovery').textContent = invalid || R === 0 ? '—' : won(recovery);
+    const netNode2 = el('cmp-net');
+    netNode2.textContent = invalid || R === 0 ? '—' : signed(net);
+    netNode2.classList.toggle('is-neg', !invalid && R > 0 && net < 0);
+    netNode2.classList.toggle('is-pos', !invalid && R > 0 && net > 0);
 
-    /* --- N회 카드 --- */
+    /* --- 상세: N회 --- */
     const unitValue = R > 0 ? (topValue + lowValue) / R : 0;
     [1, 3, 5, 10].forEach((n) => {
       const isFull = R > 0 && n >= R;
@@ -410,7 +588,7 @@
       el('n-note-' + n).textContent = isFull ? '전량' : '';
     });
 
-    /* --- 손익분기 --- */
+    /* --- 상세: 손익분기 --- */
     const lowUnit = state.includeLow ? state.low : 0;
     const fixedRecovery = topValue + (state.lastOn ? state.lastPrice : 0);
     let beNum = 0;
@@ -442,7 +620,7 @@
     } else if (!feasible) {
       beNumNode.textContent = '—';
       beDesc.textContent = '현재 상위상 시세 합계로는 전량 인수가 본전에 닿지 않습니다.';
-      beSub.textContent = '상위상+라스트원 ' + won(fixedRecovery) + ' < 남은 ' + fmt(R) + '매 비용 ' + won(cost);
+      beSub.textContent = '상위상+라스트원 ' + won(fixedRecovery) + ' < 비용 ' + won(cost);
     } else {
       beNumNode.textContent = fmt(beNum);
       if (R <= beNum) {
@@ -453,6 +631,8 @@
         beSub.textContent = '현재 ' + fmt(R) + '매 · ' + fmt(R - beNum) + '매 더 줄여야 본전';
       }
     }
+
+    markChips();
 
     lastCalc = {
       price: price, R: R, topQty: topQty, topValue: topValue,
@@ -471,8 +651,9 @@
     let verdict = '본전';
     if (c.R === 0) verdict = '판 종료';
     else if (c.net > 0) verdict = signed(c.net) + ' 이득';
-    else if (c.net < 0) verdict = signed(c.net) + ' 손실';
-    return '[이치방쿠지 손익 계산기] 남은 ' + fmt(c.R) + '매 (' + inside + ') → 전량 인수 ' + verdict +
+    else if (c.net < 0) verdict = signed(c.net) + ' 손해';
+    return '[이치방쿠지 손익 계산기] ' + (state.loadedSeriesId ? '현장 ' : '') +
+      '남은 ' + fmt(c.R) + '매 (' + inside + ') → 전량 인수 ' + verdict +
       ' / 1뽑 기댓값 ' + won(c.ev) + '\n' + location.href.split('#')[0];
   }
 
@@ -501,12 +682,12 @@
       const btn = el('copy-result');
       const label = el('copy-label');
       if (btn) btn.classList.add('is-done');
-      if (label) label.textContent = '복사되었습니다!';
+      if (label) label.textContent = '복사 완료';
       clearTimeout(copyTimer);
       copyTimer = setTimeout(() => {
         if (btn) btn.classList.remove('is-done');
-        if (label) label.textContent = '현재 판 결과 한 줄 복사';
-      }, 2400);
+        if (label) label.textContent = '결과 복사';
+      }, 2200);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done).catch(() => { legacyCopy(text); done(); });
@@ -549,7 +730,7 @@
     toastTimer = setTimeout(() => {
       node.classList.remove('is-show');
       setTimeout(() => { node.hidden = true; }, 240);
-    }, 3400);
+    }, 2600);
   }
 
   /* ---------- 라인업 ---------- */
@@ -627,30 +808,6 @@
     grid.appendChild(frag);
   }
 
-  function loadSeries(id) {
-    const s = state.lineup.find((x) => x.id === id);
-    if (!s) return;
-    state.price = s.priceKrw;
-    state.total = s.totalTickets;
-    state.remain = s.totalTickets;
-    state.drawn = 0;
-    state.grades = s.grades.map((g) => ({ id: g.id, name: g.name, desc: g.item, qty: g.qty, price: g.price }));
-    state.lastOn = !!(s.lastOne && s.lastOne.price > 0);
-    state.lastPrice = s.lastOne ? s.lastOne.price : 0;
-    state.low = s.low || 0;
-    state.includeLow = true;
-    syncInputs();
-    setLastUi();
-    renderGrades();
-    refresh();
-    setPresetActive('');
-    el('loaded-title').textContent = s.title;
-    el('loaded-bar').hidden = false;
-    switchTab('calc');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    toast('‘' + s.title + '’ 구성을 불러왔습니다. 남은 매수만 조정하세요.');
-  }
-
   function loadLineup() {
     const grid = el('series-grid');
     if (grid) {
@@ -666,6 +823,7 @@
         state.lineup = Array.isArray(data.series) ? data.series : [];
         state.lineupMeta = data.meta || {};
         renderLineup();
+        renderSeriesChips();
         const meta = state.lineupMeta;
         const note = el('data-note');
         if (note) {
@@ -676,6 +834,7 @@
         }
       })
       .catch(() => {
+        renderSeriesChips();
         if (!grid) return;
         grid.textContent = '';
         grid.appendChild(makeEl('p', 'series-empty', '라인업을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.'));
@@ -683,34 +842,26 @@
   }
 
   /* ---------- 이벤트 ---------- */
-  function bindMoneyInput(id) {
+  function bindMoneyInput(id, key) {
     const node = el(id);
     node.addEventListener('input', () => {
       const v = readMoney(node);
       if (node.value !== '') node.value = fmt(v);
-      if (id === 'in-price') state.price = v;
-      else if (id === 'in-low') state.low = v;
-      else if (id === 'in-last-price') state.lastPrice = v;
-      clearPreset();
+      state[key] = v;
       refresh();
     });
     node.addEventListener('blur', () => {
-      if (id === 'in-price') node.value = fmt(state.price);
-      else if (id === 'in-low') node.value = fmt(state.low);
-      else if (id === 'in-last-price') node.value = fmt(state.lastPrice);
+      node.value = fmt(state[key]);
     });
   }
 
-  function bindNumberInput(id, apply) {
-    const node = el(id);
-    node.addEventListener('input', () => {
-      if (node.value === '') return;
-      apply(node);
-      clearPreset();
-    });
-    node.addEventListener('blur', () => {
-      if (node.value === '') node.value = id === 'in-total' ? state.total : 0;
-    });
+  function applyQtyFromInput(input) {
+    const grade = state.grades.find((g) => g.id === input.dataset.id);
+    if (!grade) return;
+    const v = clampInt(input.value, 0, 999);
+    grade.qty = v;
+    if (input.value !== '' && String(v) !== input.value) input.value = String(v);
+    refresh();
   }
 
   function init() {
@@ -728,81 +879,74 @@
       });
     });
 
-    /* 프리셋 */
-    document.querySelectorAll('[data-preset]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        applyPreset(btn.dataset.preset === 'reset' ? 'standard' : btn.dataset.preset);
-      });
+    /* 1단계 가격 칩 */
+    document.querySelectorAll('[data-price-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => applyPriceChip(btn.dataset.pricePreset));
     });
 
-    /* 기본 입력 */
-    bindMoneyInput('in-price');
-    bindMoneyInput('in-low');
-    bindMoneyInput('in-last-price');
+    /* 1단계 시리즈 칩 */
+    el('series-chips').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-series]');
+      if (btn) loadSeries(btn.dataset.series);
+    });
 
-    bindNumberInput('in-total', (node) => {
-      state.total = clampInt(node.value, 1, 999);
-      state.drawn = Math.min(state.drawn, state.total);
-      state.remain = state.total - state.drawn;
+    /* 2단계 남은 매수 */
+    el('in-remain').addEventListener('input', (e) => {
+      const node = e.target;
+      if (node.value === '') return;
+      setRemain(clampInt(node.value, 0, 999));
+    });
+    el('in-remain').addEventListener('blur', () => {
       el('in-remain').value = state.remain;
-      el('in-drawn').value = state.drawn;
-      refresh();
-    });
-    bindNumberInput('in-drawn', (node) => {
-      state.drawn = clampInt(node.value, 0, state.total);
-      setRemain(state.total - state.drawn, 'drawn');
-    });
-    bindNumberInput('in-remain', (node) => {
-      setRemain(clampInt(node.value, 0, Math.max(0, state.total)), 'remain');
     });
 
-    /* 남은 매수 퀵 버튼 */
     document.querySelectorAll('[data-remain]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        setRemain(state.remain + parseInt(btn.dataset.remain, 10), 'button');
-        clearPreset();
+        setRemain(state.remain + parseInt(btn.dataset.remain, 10));
       });
     });
 
-    /* 등급 행 */
-    el('grade-rows').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-act]');
-      if (!btn) return;
-      const grade = state.grades.find((g) => g.id === btn.dataset.id);
-      if (!grade) return;
-      const act = btn.dataset.act;
-      if (act === 'inc') setGradeQty(grade, grade.qty + 1);
-      else if (act === 'dec') setGradeQty(grade, grade.qty - 1);
-      else if (act === 'remove') {
-        state.grades = state.grades.filter((g) => g.id !== grade.id);
-        renderGrades();
-        refresh();
-        clearPreset();
-      }
+    /* 3단계 등급 타일 · 상세 등급 행 공통 버튼 */
+    ['simple-grades', 'grade-rows'].forEach((boxId) => {
+      el(boxId).addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-act]');
+        if (!btn) return;
+        const grade = state.grades.find((g) => g.id === btn.dataset.id);
+        if (!grade) return;
+        const act = btn.dataset.act;
+        if (act === 'inc') setGradeQty(grade, grade.qty + 1);
+        else if (act === 'dec') setGradeQty(grade, grade.qty - 1);
+        else if (act === 'remove') {
+          state.grades = state.grades.filter((g) => g.id !== grade.id);
+          renderGrades();
+          renderSimpleGrades();
+          refresh();
+        }
+      });
     });
 
-    el('grade-rows').addEventListener('input', (e) => {
-      const t = e.target;
-      const grade = state.grades.find((g) => g.id === t.dataset.id);
-      if (!grade) return;
-      if (t.dataset.role === 'qty') {
-        grade.qty = clampInt(t.value, 0, state.remain);
-        if (t.value !== '' && String(grade.qty) !== t.value) t.value = String(grade.qty);
-      } else if (t.dataset.role === 'gprice') {
-        grade.price = readMoney(t);
-        if (t.value !== '') t.value = fmt(grade.price);
-      }
-      clearPreset();
-      refresh();
+    ['simple-grades', 'grade-rows'].forEach((boxId) => {
+      el(boxId).addEventListener('input', (e) => {
+        const t = e.target;
+        if (!t.dataset) return;
+        if (t.dataset.role === 'qty') {
+          applyQtyFromInput(t);
+        } else if (t.dataset.role === 'gprice') {
+          const grade = state.grades.find((g) => g.id === t.dataset.id);
+          if (!grade) return;
+          grade.price = readMoney(t);
+          if (t.value !== '') t.value = fmt(grade.price);
+          refresh();
+        }
+      });
+      el(boxId).addEventListener('blur', (e) => {
+        const t = e.target;
+        if (t.dataset && t.dataset.role === 'gprice') {
+          const grade = state.grades.find((g) => g.id === t.dataset.id);
+          if (grade) t.value = fmt(grade.price);
+        }
+      }, true);
     });
-
-    el('grade-rows').addEventListener('blur', (e) => {
-      const t = e.target;
-      if (t.dataset && t.dataset.role === 'gprice') {
-        const grade = state.grades.find((g) => g.id === t.dataset.id);
-        if (grade) t.value = fmt(grade.price);
-      }
-    }, true);
 
     /* 등급 행 추가 */
     el('add-grade').addEventListener('click', () => {
@@ -811,8 +955,8 @@
       if (!next) return;
       state.grades.push({ id: next, name: next + '상', desc: '추가 등급', qty: 1, price: 10000, removable: true });
       renderGrades();
+      renderSimpleGrades();
       refresh();
-      clearPreset();
     });
 
     /* 라스트원 토글 */
@@ -820,27 +964,47 @@
       btn.addEventListener('click', () => {
         state.lastOn = btn.dataset.last === '1';
         setLastUi();
-        clearPreset();
         refresh();
       });
     });
 
-    /* 하위상 포함 */
+    /* 상세 입력 */
+    bindMoneyInput('in-price', 'price');
+    bindMoneyInput('in-low', 'low');
+    bindMoneyInput('in-last-price', 'lastPrice');
+
+    el('in-total').addEventListener('input', (e) => {
+      const node = e.target;
+      if (node.value === '') return;
+      state.total = clampInt(node.value, 1, 999);
+      state.drawn = Math.min(state.drawn, state.total);
+      state.remain = state.total - state.drawn;
+      el('in-drawn').value = state.drawn;
+      if (document.activeElement !== el('in-remain')) el('in-remain').value = state.remain;
+      refresh();
+    });
+    el('in-drawn').addEventListener('input', (e) => {
+      const node = e.target;
+      if (node.value === '') return;
+      state.drawn = clampInt(node.value, 0, state.total);
+      setRemain(state.total - state.drawn);
+    });
+
     el('in-include-low').addEventListener('change', (e) => {
       state.includeLow = e.target.checked;
-      clearPreset();
       refresh();
     });
 
-    /* 불러온 구성 바 */
-    const clearLoaded = el('loaded-clear');
-    if (clearLoaded) {
-      clearLoaded.addEventListener('click', () => {
-        el('loaded-bar').hidden = true;
-      });
-    }
+    /* 상세 모드 아코디언 */
+    const toggle = el('detail-toggle');
+    const body = el('detail-body');
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!open));
+      body.hidden = open;
+    });
 
-    /* 결과 한 줄 복사 */
+    /* 결과 복사 */
     const copyBtn = el('copy-result');
     if (copyBtn) copyBtn.addEventListener('click', copyResult);
 
@@ -864,10 +1028,24 @@
       if (card && !e.target.closest('a')) loadSeries(card.dataset.series);
     });
 
+    /* 초기 상태 */
     const initialTab = location.hash === '#lineup' ? 'lineup' : 'calc';
     switchTab(initialTab, { silent: true });
 
-    applyPreset('standard');
+    state.price = PRESETS.standard.price;
+    state.total = PRESETS.standard.total;
+    state.remain = PRESETS.standard.remain;
+    state.drawn = 0;
+    state.grades = PRESETS.standard.grades.map((g) => ({ id: g.id, name: g.name, desc: g.desc, qty: g.qty, price: g.price }));
+    state.lastOn = PRESETS.standard.lastOn;
+    state.lastPrice = PRESETS.standard.lastPrice;
+    state.low = PRESETS.standard.low;
+    state.includeLow = true;
+    syncInputs();
+    setLastUi();
+    renderGrades();
+    renderSimpleGrades();
+    refresh();
     loadLineup();
   }
 
