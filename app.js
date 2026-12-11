@@ -56,36 +56,20 @@
     return /^https:\/\//i.test(s) ? s : '#';
   }
 
-  /* ---------- 기본 구성(1회 가격 칩) ---------- */
-  const PRESETS = {
-    standard: {
-      price: 12000,
-      total: 80,
-      remain: 80,
-      grades: [
-        { id: 'A', name: 'A상', desc: '피규어', qty: 2, price: 45000 },
-        { id: 'B', name: 'B상', desc: '피규어', qty: 4, price: 25000 },
-        { id: 'C', name: 'C상', desc: '미니피규어', qty: 10, price: 12000 }
-      ],
-      lastOn: true,
-      lastPrice: 90000,
-      low: 4000,
-      includeLow: true
-    },
-    large: {
-      price: 13000,
-      total: 85,
-      remain: 85,
-      grades: [
-        { id: 'A', name: 'A상', desc: '대형 피규어', qty: 2, price: 65000 },
-        { id: 'B', name: 'B상', desc: '피규어', qty: 4, price: 30000 },
-        { id: 'C', name: 'C상', desc: '미니피규어', qty: 8, price: 15000 }
-      ],
-      lastOn: true,
-      lastPrice: 120000,
-      low: 4500,
-      includeLow: true
-    }
+  /* ---------- 초기 판 : 매장에서 흔한 '20매 남은 판' ---------- */
+  const INITIAL = {
+    price: 12000,
+    total: 80,
+    remain: 20,
+    grades: [
+      { id: 'A', name: 'A상', desc: '피규어', qty: 1, price: 45000 },
+      { id: 'B', name: 'B상', desc: '피규어', qty: 1, price: 25000 },
+      { id: 'C', name: 'C상', desc: '미니피규어', qty: 3, price: 12000 }
+    ],
+    lastOn: true,
+    lastPrice: 90000,
+    low: 4000,
+    includeLow: true
   };
 
   const EXTRA_LETTERS = ['D', 'E', 'F', 'G'];
@@ -111,6 +95,7 @@
   let lastCalc = null;
   let toastTimer = null;
   let copyTimer = null;
+  let miniOn = false;
 
   /* ---------- 등급 배지 ---------- */
   function badgeClass(id) {
@@ -318,37 +303,31 @@
   }
 
   /* ---------- 프리셋 · 시리즈 ---------- */
-  function applyPreset(key) {
-    const p = PRESETS[key] || PRESETS.standard;
-    state.price = p.price;
-    state.total = p.total;
-    state.remain = p.remain;
-    state.drawn = p.total - p.remain;
-    state.grades = p.grades.map((g) => ({ id: g.id, name: g.name, desc: g.desc, qty: g.qty, price: g.price }));
-    state.lastOn = p.lastOn;
-    state.lastPrice = p.lastPrice;
-    state.low = p.low;
-    state.includeLow = p.includeLow;
+  function loadConfig(cfg) {
+    state.price = cfg.price;
+    state.total = cfg.total;
+    state.remain = cfg.remain;
+    state.drawn = Math.max(0, cfg.total - cfg.remain);
+    state.grades = cfg.grades.map((g) => ({ id: g.id, name: g.name, desc: g.desc, qty: g.qty, price: g.price }));
+    state.lastOn = cfg.lastOn;
+    state.lastPrice = cfg.lastPrice;
+    state.low = cfg.low;
+    state.includeLow = cfg.includeLow;
     state.loadedSeriesId = null;
     syncInputs();
     setLastUi();
     renderGrades();
     renderSimpleGrades();
+    renderSeriesPicked();
     refresh();
   }
 
-  function applyPriceChip(key) {
-    const p = PRESETS[key] || PRESETS.standard;
-    if (state.loadedSeriesId) {
-      /* 시리즈 구성을 그대로 두고 1회 가격만 교체 */
-      state.price = p.price;
-      syncInputs();
-      refresh();
-      toast('1회 가격을 ' + won(p.price) + '으로 바꿨습니다');
-      return;
-    }
-    applyPreset(key);
-    toast(won(p.price) + ' · 표준 구성으로 세팅했습니다');
+  function applyPrice(value) {
+    const v = Math.max(0, parseInt(value, 10) || 0);
+    state.price = v;
+    syncInputs();
+    refresh();
+    toast('1회 가격을 ' + won(v) + '으로 바꿨습니다');
   }
 
   function loadSeries(id) {
@@ -368,10 +347,31 @@
     setLastUi();
     renderGrades();
     renderSimpleGrades();
+    renderSeriesPicked();
     refresh();
     switchTab('calc');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     toast('‘' + s.title + '’ 구성을 불러왔습니다');
+  }
+
+  /* ---------- 선택한 시리즈 안내 ---------- */
+  function renderSeriesPicked() {
+    const box = el('series-picked');
+    if (!box) return;
+    const s = state.lineup.find((x) => x.id === state.loadedSeriesId);
+    const url = s ? String(s.officialUrl || '') : '';
+    if (!s || !/^https:\/\//i.test(url)) {
+      box.hidden = true;
+      box.removeAttribute('href');
+      return;
+    }
+    box.hidden = false;
+    box.href = url;
+    box.title = s.title + ' 공식 라인업(1kuji.com) 새 탭에서 열기';
+    box.textContent = '';
+    box.appendChild(makeEl('span', 'sp-k', '선택됨'));
+    box.appendChild(makeEl('b', 'sp-name', s.title));
+    box.appendChild(makeEl('span', 'sp-link', '공식 라인업 사진 보기 ↗'));
   }
 
   /* ---------- 시리즈 칩 ---------- */
@@ -384,7 +384,7 @@
       return;
     }
     const frag = document.createDocumentFragment();
-    state.lineup.slice(0, 5).forEach((s) => {
+    state.lineup.slice(0, 8).forEach((s) => {
       const b = makeEl('button', 'schip');
       b.type = 'button';
       b.dataset.series = s.id;
@@ -393,16 +393,114 @@
       frag.appendChild(b);
     });
     box.appendChild(frag);
+    markChips();
   }
 
   function markChips() {
-    document.querySelectorAll('[data-price-preset]').forEach((btn) => {
-      const p = PRESETS[btn.dataset.pricePreset];
-      btn.classList.toggle('is-active', !state.loadedSeriesId && !!p && p.price === state.price);
+    document.querySelectorAll('[data-price]').forEach((btn) => {
+      const on = Number(btn.dataset.price) === state.price;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', String(on));
     });
     document.querySelectorAll('[data-series]').forEach((btn) => {
       btn.classList.toggle('is-active', btn.dataset.series === state.loadedSeriesId);
     });
+    document.querySelectorAll('[data-remain-set]').forEach((btn) => {
+      btn.classList.toggle('is-active', Number(btn.dataset.remainSet) === state.remain);
+    });
+  }
+
+  /* ---------- 메인 티켓 '이득 컷' 배지 ---------- */
+  function setCutBadge(cutState, beNum, R) {
+    const node = el('verdict-cut');
+    if (!node) return;
+    let head = '';
+    let sub = '';
+    if (cutState === 'ok') {
+      if (R <= beNum) {
+        head = '이득 컷: ' + fmt(beNum) + '매 이하부터 본전';
+        sub = fmt(beNum - R) + '매 여유';
+      } else {
+        head = '이득 컷: ' + fmt(beNum) + '매 이하';
+        sub = fmt(R - beNum) + '매 더 빠지면 본전';
+      }
+    } else if (cutState === 'never') {
+      head = '이득 컷: 없음';
+      sub = '지금 시세로는 본전 불가';
+    } else if (cutState === 'any') {
+      head = '이득 컷: 전 구간 본전 이상';
+      sub = '하위상 ' + won(state.low) + ' ≥ 1회 ' + won(state.price);
+    } else if (cutState === 'invalid') {
+      head = '이득 컷: 확인 필요';
+      sub = '상위상 수량을 먼저 맞춰 주세요';
+    }
+    if (!head) {
+      node.hidden = true;
+      return;
+    }
+    node.hidden = false;
+    node.textContent = '';
+    node.appendChild(makeEl('span', 'vc-ico', '🎯'));
+    node.appendChild(makeEl('b', 'vc-head', head));
+    node.appendChild(makeEl('span', 'vc-sub', sub));
+  }
+
+  /* ---------- 상단 고정 미니 결과 바 ---------- */
+  function updateMiniBar(cutState, beNum, R, net, rate, invalid) {
+    const remainNode = el('mini-remain');
+    if (remainNode) remainNode.textContent = fmt(R);
+
+    const netNode = el('mini-net');
+    if (netNode) {
+      const dead = R === 0 || invalid;
+      netNode.textContent = dead ? '—' : signed(net);
+      netNode.classList.toggle('is-pos', !dead && net > 0);
+      netNode.classList.toggle('is-neg', !dead && net < 0);
+    }
+
+    const rateNode = el('mini-rate');
+    if (rateNode) rateNode.textContent = (R === 0 || invalid) ? '' : rate.toFixed(1) + '%';
+
+    const cutNode = el('mini-cut');
+    if (cutNode) {
+      cutNode.textContent = cutState === 'ok' ? fmt(beNum) + '매'
+        : cutState === 'any' ? '전부'
+          : cutState === 'never' ? '불가'
+            : '—';
+    }
+  }
+
+  function setMiniVisible(on) {
+    if (on === miniOn) return;
+    miniOn = on;
+    const bar = el('mini-summary');
+    if (bar) bar.classList.toggle('is-on', on);
+  }
+
+  function syncMiniVisible() {
+    const bar = el('mini-summary');
+    const verdict = el('verdict');
+    const calc = el('panel-calc');
+    if (!bar || !verdict || !calc) return;
+    if (calc.hidden) {
+      setMiniVisible(false);
+      return;
+    }
+    setMiniVisible(verdict.getBoundingClientRect().bottom <= 0);
+  }
+
+  function bindMiniScroll() {
+    let ticking = false;
+    const run = () => {
+      ticking = false;
+      syncMiniVisible();
+    };
+    window.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(run);
+    }, { passive: true });
+    window.addEventListener('resize', run, { passive: true });
   }
 
   /* ---------- 계산 + 화면 반영 ---------- */
@@ -421,6 +519,24 @@
     const rate = cost > 0 ? (recovery / cost) * 100 : 0;
     const ev = R > 0 ? recovery / R : 0;
     const invalid = R > 0 && topQty > R;
+
+    /* --- 손익분기(이득 컷) — 메인 티켓·미니 바·상세가 함께 쓴다 --- */
+    const lowUnit = state.includeLow ? state.low : 0;
+    const fixedRecovery = topValue + (state.lastOn ? state.lastPrice : 0);
+    let beNum = 0;
+    let beInfinite = false;
+    if (price > 0) {
+      const denom = price - lowUnit;
+      if (denom <= 0) beInfinite = true;
+      else beNum = Math.floor((fixedRecovery - lowUnit * topQty) / denom);
+    }
+    beNum = Math.max(0, beNum);
+    const feasible = beInfinite || (beNum >= topQty && beNum > 0);
+    const cutState = R === 0 ? 'ended'
+      : invalid ? 'invalid'
+        : beInfinite ? 'any'
+          : !feasible ? 'never'
+            : 'ok';
 
     /* --- 티켓 --- */
     el('vt-no').textContent = 'NO. ' + String(R).padStart(4, '0');
@@ -459,6 +575,10 @@
     }
 
     el('rate-value').textContent = invalid ? '—' : rate.toFixed(1) + '%';
+
+    /* --- 메인 티켓 이득 컷 배지 + 상단 미니 바 --- */
+    setCutBadge(cutState, beNum, R);
+    updateMiniBar(cutState, beNum, R, net, rate, invalid);
 
     let cls = 'is-red';
     let badge = '🔴 패스 권장';
@@ -589,35 +709,23 @@
     });
 
     /* --- 상세: 손익분기 --- */
-    const lowUnit = state.includeLow ? state.low : 0;
-    const fixedRecovery = topValue + (state.lastOn ? state.lastPrice : 0);
-    let beNum = 0;
-    let beInfinite = false;
-    if (price > 0) {
-      const denom = price - lowUnit;
-      if (denom <= 0) beInfinite = true;
-      else beNum = Math.floor((fixedRecovery - lowUnit * topQty) / denom);
-    }
-    beNum = Math.max(0, beNum);
-    const feasible = beInfinite || (beNum >= topQty && beNum > 0);
-
     const beNumNode = el('be-num');
     const beDesc = el('be-desc');
     const beSub = el('be-sub');
 
-    if (R === 0) {
+    if (cutState === 'ended') {
       beNumNode.textContent = '—';
       beDesc.textContent = '잔여가 없어 판이 끝났습니다.';
       beSub.textContent = '남은 매수를 입력하면 다시 계산합니다.';
-    } else if (invalid) {
+    } else if (cutState === 'invalid') {
       beNumNode.textContent = '—';
       beDesc.textContent = '등급 잔여 수량 합이 남은 매수보다 큽니다. 수량을 먼저 맞춰 주세요.';
       beSub.textContent = '상위상 잔여 ' + fmt(topQty) + '매 > 남은 ' + fmt(R) + '매';
-    } else if (beInfinite) {
+    } else if (cutState === 'any') {
       beNumNode.textContent = '0';
       beDesc.textContent = '하위상 평균 시세만으로 1회 가격을 넘어, 어느 잔여에서도 전량 인수가 본전 이상입니다.';
       beSub.textContent = '하위상 ' + won(state.low) + ' ≥ 1회 ' + won(price);
-    } else if (!feasible) {
+    } else if (cutState === 'never') {
       beNumNode.textContent = '—';
       beDesc.textContent = '현재 상위상 시세 합계로는 전량 인수가 본전에 닿지 않습니다.';
       beSub.textContent = '상위상+라스트원 ' + won(fixedRecovery) + ' < 비용 ' + won(cost);
@@ -711,12 +819,103 @@
       panel.hidden = !on;
       panel.classList.toggle('is-active', on);
     });
+    syncMiniVisible();
     if (!opts || !opts.silent) {
       try {
         if (name === 'lineup') history.replaceState(null, '', '#lineup');
         else history.replaceState(null, '', location.pathname + location.search);
       } catch (err) { /* file:// 등에서 실패해도 무시 */ }
     }
+  }
+
+  /* ---------- 홈 화면에 추가(PWA) ---------- */
+  let installEvent = null;
+  let installTipTimer = null;
+
+  function isStandaloneApp() {
+    const mq = window.matchMedia ? window.matchMedia('(display-mode: standalone)').matches : false;
+    return mq || window.navigator.standalone === true;
+  }
+
+  function hideInstallTip() {
+    const tip = el('install-tip');
+    if (!tip) return;
+    tip.hidden = true;
+    clearTimeout(installTipTimer);
+  }
+
+  function showInstallTip() {
+    const tip = el('install-tip');
+    const text = el('install-tip-text');
+    if (!tip || !text) return;
+    const iOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    text.textContent = iOS
+      ? '하단 공유 버튼(□↑) → ‘홈 화면에 추가’를 누르면 매장 앞에서 앱처럼 바로 열려요!'
+      : '브라우저 메뉴(⋮) → ‘앱 설치’ 또는 ‘홈 화면에 추가’를 선택하면 앱처럼 바로 열려요!';
+    tip.hidden = false;
+    clearTimeout(installTipTimer);
+    installTipTimer = setTimeout(hideInstallTip, 9000);
+  }
+
+  function hideInstallUi() {
+    const box = el('install-box');
+    if (box) box.hidden = true;
+    hideInstallTip();
+  }
+
+  function bindInstall() {
+    const box = el('install-box');
+    const btn = el('install-btn');
+    const close = el('install-tip-close');
+    if (!box || !btn) return;
+
+    if (isStandaloneApp()) {
+      box.hidden = true;
+      return;
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      installEvent = e;
+      if (!isStandaloneApp()) box.hidden = false;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installEvent = null;
+      hideInstallUi();
+      toast('홈 화면에 추가되었습니다');
+    });
+
+    btn.addEventListener('click', () => {
+      if (installEvent && typeof installEvent.prompt === 'function') {
+        const ev = installEvent;
+        installEvent = null;
+        ev.prompt();
+        if (ev.userChoice && typeof ev.userChoice.then === 'function') {
+          ev.userChoice.then((choice) => {
+            if (choice && choice.outcome === 'accepted') toast('홈 화면에 추가되었습니다');
+          }).catch(() => {});
+        }
+        return;
+      }
+      showInstallTip();
+    });
+
+    if (close) close.addEventListener('click', hideInstallTip);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') hideInstallTip();
+    });
+  }
+
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    const secure = location.protocol === 'https:' ||
+      location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if (!secure) return;
+    try {
+      navigator.serviceWorker.register('sw.js').catch(() => { /* 설치 지원 실패는 무시 */ });
+    } catch (err) { /* 구형 브라우저 무시 */ }
   }
 
   /* ---------- 토스트 ---------- */
@@ -880,8 +1079,8 @@
     });
 
     /* 1단계 가격 칩 */
-    document.querySelectorAll('[data-price-preset]').forEach((btn) => {
-      btn.addEventListener('click', () => applyPriceChip(btn.dataset.pricePreset));
+    document.querySelectorAll('[data-price]').forEach((btn) => {
+      btn.addEventListener('click', () => applyPrice(btn.dataset.price));
     });
 
     /* 1단계 시리즈 칩 */
@@ -898,6 +1097,14 @@
     });
     el('in-remain').addEventListener('blur', () => {
       el('in-remain').value = state.remain;
+    });
+
+    document.querySelectorAll('[data-remain-set]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const v = parseInt(btn.dataset.remainSet, 10);
+        if (!Number.isFinite(v)) return;
+        setRemain(v);
+      });
     });
 
     document.querySelectorAll('[data-remain]').forEach((btn) => {
@@ -1028,24 +1235,13 @@
       if (card && !e.target.closest('a')) loadSeries(card.dataset.series);
     });
 
-    /* 초기 상태 */
+    /* 초기 상태 : 매장에서 흔한 20매 남은 판 */
     const initialTab = location.hash === '#lineup' ? 'lineup' : 'calc';
     switchTab(initialTab, { silent: true });
-
-    state.price = PRESETS.standard.price;
-    state.total = PRESETS.standard.total;
-    state.remain = PRESETS.standard.remain;
-    state.drawn = 0;
-    state.grades = PRESETS.standard.grades.map((g) => ({ id: g.id, name: g.name, desc: g.desc, qty: g.qty, price: g.price }));
-    state.lastOn = PRESETS.standard.lastOn;
-    state.lastPrice = PRESETS.standard.lastPrice;
-    state.low = PRESETS.standard.low;
-    state.includeLow = true;
-    syncInputs();
-    setLastUi();
-    renderGrades();
-    renderSimpleGrades();
-    refresh();
+    loadConfig(INITIAL);
+    bindMiniScroll();
+    bindInstall();
+    registerServiceWorker();
     loadLineup();
   }
 

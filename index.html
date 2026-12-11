@@ -10,6 +10,12 @@
 <meta property="og:description" content="남은 매수·상위상 개수만 톡톡. 전량 인수 손익과 1뽑 기댓값을 매장에서 바로.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23E11D48'/%3E%3Cpath d='M18 34h64v8a8 8 0 000 16v8H18v-8a8 8 0 000-16z' fill='%23FFF6E2'/%3E%3Cpath d='M50 38v24' stroke='%23E11D48' stroke-width='4' stroke-dasharray='4 5'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="쿠지계산기">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,6 +55,15 @@
       <span class="tab-num">02</span><span class="tab-label">🔥 인기·신작 라인업</span>
     </button>
   </div>
+
+  <!-- 스크롤 시 판정 티켓 대신 붙는 미니 결과 바 -->
+  <div class="ministicky" id="mini-summary" aria-hidden="true">
+    <div class="wrap mini-inner">
+      <span class="mi"><span class="mi-k">남은</span><b id="mini-remain">20</b><span class="mi-u">매</span></span>
+      <span class="mi mi-net"><b id="mini-net">+16,000원</b><span class="mi-rate" id="mini-rate">106.7%</span></span>
+      <span class="mi mi-cut"><span class="mi-k">이득 컷</span><b id="mini-cut">22매</b></span>
+    </div>
+  </div>
 </nav>
 
 <main id="main">
@@ -57,32 +72,34 @@
 
   <!-- ================= 판정 티켓 ================= -->
   <section class="wrap">
-    <div class="verdict is-red" id="verdict">
+    <div class="verdict is-green" id="verdict">
       <div class="vt-top">
         <span class="vt-tag">KUJI TICKET</span>
-        <span class="vt-no" id="vt-no">NO. 1080</span>
-        <span class="badge" id="state-badge">🔴 패스 권장</span>
+        <span class="vt-no" id="vt-no">NO. 0020</span>
+        <span class="badge" id="state-badge">🟢 들어가도 좋음</span>
       </div>
 
-      <p class="verdict-label">지금 <b id="vp-remain">80</b>매 전량 인수하면 <span class="vl-rate">환수율 <b id="rate-value">68.3%</b></span></p>
-      <p class="verdict-value" id="net-value">-304,000<small>원</small><span class="vword">손해</span></p>
+      <p class="verdict-label">지금 <b id="vp-remain">20</b>매 전량 인수하면 <span class="vl-rate">환수율 <b id="rate-value">106.7%</b></span></p>
+      <p class="verdict-value" id="net-value">+16,000<small>원</small><span class="vword">이득</span></p>
 
       <div class="vt-perf" aria-hidden="true"><i class="notch notch-l"></i><i class="notch notch-r"></i></div>
 
       <div class="verdict-cells">
         <div class="v-cell">
           <span class="v-key">인수 비용</span>
-          <b class="v-val" id="cost-value">960,000<small>원</small></b>
+          <b class="v-val" id="cost-value">240,000<small>원</small></b>
         </div>
         <div class="v-cell">
           <span class="v-key">예상 회수</span>
-          <b class="v-val" id="recovery-value">656,000<small>원</small></b>
+          <b class="v-val" id="recovery-value">256,000<small>원</small></b>
         </div>
         <div class="v-cell">
           <span class="v-key">1뽑 기댓값</span>
-          <b class="v-val" id="ev-value">8,200<small>원</small></b>
+          <b class="v-val" id="ev-value">12,800<small>원</small></b>
         </div>
       </div>
+
+      <p class="verdict-cut" id="verdict-cut"><span class="vc-ico" aria-hidden="true">🎯</span><b class="vc-head">이득 컷: 22매 이하부터 본전</b><span class="vc-sub">2매 여유</span></p>
 
       <div class="verdict-actions">
         <button type="button" class="copy-btn" id="copy-result" aria-label="현재 판 계산 결과를 한 줄로 복사">
@@ -90,32 +107,6 @@
         </button>
       </div>
     </div>
-  </section>
-
-  <!-- ================= 상황 맞춤 쿠팡 파트너스 ================= -->
-  <section class="wrap">
-    <div class="promo-strip">
-      <a class="promo-btn" data-coupang-slot="price-compare" rel="sponsored noopener noreferrer" target="_blank"
-         href="https://link.coupang.com/a/jnblFXG0pE">
-        <span class="pb-emoji" aria-hidden="true">🛒</span>
-        <span class="pb-body">
-          <b>단품 시세 비교</b>
-          <small>뽑기 전 가격 확인</small>
-        </span>
-      </a>
-      <a class="promo-btn" data-coupang-slot="display-case" rel="sponsored noopener noreferrer" target="_blank"
-         href="https://link.coupang.com/a/jnbu4hLRVQ">
-        <span class="pb-emoji" aria-hidden="true">✨</span>
-        <span class="pb-body">
-          <b>아크릴 진열장</b>
-          <small>뽑은 상 보관</small>
-        </span>
-      </a>
-    </div>
-    <p class="promo-note">
-      <span class="promo-hint" id="promo-hint">환수율을 계산하고 있어요.</span>
-      쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.
-    </p>
   </section>
 
   <!-- ================= 3단계 간편 입력 ================= -->
@@ -126,45 +117,52 @@
         <div class="step-head">
           <span class="step-num" aria-hidden="true">1</span>
           <h2 class="step-title">시리즈 · 1회 가격<svg class="step-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 8h18v2.6a2.4 2.4 0 000 4.8V18H3v-2.6a2.4 2.4 0 000-4.8z"/><path d="M12 9.6v4.8" stroke-width="1.5" stroke-dasharray="1.6 2"/></svg></h2>
-          <span class="step-hint" id="step1-hint">표준 80매</span>
+          <span class="step-hint" id="step1-hint">80매 · 12,000원</span>
         </div>
 
-        <div class="chip-row" id="price-chips">
-          <button type="button" class="pchip is-active" data-price-preset="standard">
-            <span class="pchip-k">직접</span><b>12,000원</b>
-          </button>
-          <button type="button" class="pchip" data-price-preset="large">
-            <span class="pchip-k">직접</span><b>13,000원</b>
-          </button>
+        <div class="chip-row chip-row-price" id="price-chips" role="group" aria-label="1회 가격 빠른 선택">
+          <button type="button" class="pchip is-active" data-price="12000" aria-pressed="true"><b>12,000원</b></button>
+          <button type="button" class="pchip" data-price="13000" aria-pressed="false"><b>13,000원</b></button>
+          <button type="button" class="pchip" data-price="14000" aria-pressed="false"><b>14,000원</b></button>
+          <button type="button" class="pchip" data-price="15000" aria-pressed="false"><b>15,000원</b></button>
         </div>
 
         <div class="chip-scroll" id="series-chips" role="group" aria-label="인기 시리즈 구성 불러오기">
           <span class="schip-empty">라인업 불러오는 중…</span>
         </div>
+
+        <a class="series-picked" id="series-picked" href="https://1kuji.com/" target="_blank" rel="noopener noreferrer" hidden>
+          <span class="sp-k">선택됨</span><b class="sp-name">시리즈</b><span class="sp-link">공식 라인업 사진 보기 ↗</span>
+        </a>
       </li>
 
       <li class="step-card" id="step-2">
         <div class="step-head">
           <span class="step-num" aria-hidden="true">2</span>
           <h2 class="step-title">지금 남은 매수<svg class="step-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="7.5" y="3" width="10" height="14" rx="2"/><path d="M4.5 7.5V19a2 2 0 002 2h9"/><path d="M10.5 8h4"/></svg></h2>
-          <span class="step-hint" id="remain-pct">판의 100%</span>
+          <span class="step-hint" id="remain-pct">판의 25%</span>
         </div>
 
         <div class="remain-big">
-          <input type="number" id="in-remain" inputmode="numeric" min="0" max="999" step="1" value="80" aria-label="현재 남은 매수">
+          <input type="number" id="in-remain" inputmode="numeric" min="0" max="999" step="1" value="20" aria-label="현재 남은 매수">
           <span class="rb-unit">매</span>
         </div>
 
-        <div class="quick-grid" role="group" aria-label="남은 매수 빠른 조정">
-          <button type="button" data-remain="-10" aria-label="남은 매수 10매 줄이기">−10</button>
+        <div class="preset-row" role="group" aria-label="남은 매수 원터치 선택">
+          <button type="button" data-remain-set="10" aria-label="남은 매수를 10매로 설정">10매</button>
+          <button type="button" data-remain-set="15" aria-label="남은 매수를 15매로 설정">15매</button>
+          <button type="button" data-remain-set="20" class="is-active" aria-label="남은 매수를 20매로 설정">20매</button>
+          <button type="button" data-remain-set="30" aria-label="남은 매수를 30매로 설정">30매</button>
+        </div>
+
+        <div class="fine-row" role="group" aria-label="남은 매수 미세 조정">
           <button type="button" data-remain="-5" aria-label="남은 매수 5매 줄이기">−5</button>
           <button type="button" data-remain="-1" aria-label="남은 매수 1매 줄이기">−1</button>
           <button type="button" data-remain="+1" aria-label="남은 매수 1매 늘리기">+1</button>
           <button type="button" data-remain="+5" aria-label="남은 매수 5매 늘리기">+5</button>
-          <button type="button" data-remain="+10" aria-label="남은 매수 10매 늘리기">+10</button>
         </div>
 
-        <p class="step-foot" id="remain-foot">총 80매 중 80매 남음 · 뽑은 0회</p>
+        <p class="step-foot" id="remain-foot">총 80매 중 20매 남음 · 뽑은 60회</p>
       </li>
 
       <li class="step-card" id="step-3">
@@ -189,7 +187,7 @@
         </div>
 
         <p class="step-warn" id="simple-warn" hidden>상위상 개수 합이 남은 매수보다 많아요. 수량을 맞춰 주세요.</p>
-        <p class="step-foot" id="simple-foot">A·B·C 16매 · 시세 합 310,000원 · 하위상 64매 × 4,000원</p>
+        <p class="step-foot" id="simple-foot">A·B·C 5매 · 시세 합 106,000원 · 하위 15매 × 4,000원</p>
       </li>
     </ol>
   </section>
@@ -341,38 +339,38 @@
 
           <dl class="cmp-table">
             <div class="cmp-row">
-              <dt>총 비용 <span id="cmp-cost-formula">12,000원 × 80매</span></dt>
-              <dd id="cmp-cost">960,000원</dd>
+              <dt>총 비용 <span id="cmp-cost-formula">12,000원 × 20매</span></dt>
+              <dd id="cmp-cost">240,000원</dd>
             </div>
             <div class="cmp-row">
-              <dt>상위상 회수 <span id="cmp-top-formula">A·B·C 합계</span></dt>
-              <dd id="cmp-top">310,000원</dd>
+              <dt>상위상 회수 <span id="cmp-top-formula">A·B·C 5매</span></dt>
+              <dd id="cmp-top">106,000원</dd>
             </div>
             <div class="cmp-row">
               <dt>라스트원상</dt>
               <dd id="cmp-last">90,000원</dd>
             </div>
             <div class="cmp-row">
-              <dt>하위상 회수 <span id="cmp-low-formula">64매 × 4,000원</span></dt>
-              <dd id="cmp-low">256,000원</dd>
+              <dt>하위상 회수 <span id="cmp-low-formula">15매 × 4,000원</span></dt>
+              <dd id="cmp-low">60,000원</dd>
             </div>
             <div class="cmp-row">
               <dt>기대 회수 합계</dt>
-              <dd id="cmp-recovery">656,000원</dd>
+              <dd id="cmp-recovery">256,000원</dd>
             </div>
             <div class="cmp-row cmp-total">
               <dt>예상 순손익</dt>
-              <dd id="cmp-net">-304,000원</dd>
+              <dd id="cmp-net">+16,000원</dd>
             </div>
           </dl>
 
           <div class="breakeven">
             <div class="be-top">
               <p class="be-label">손익분기 잔여 매수</p>
-              <p class="be-value"><b id="be-num">42</b>매</p>
+              <p class="be-value"><b id="be-num">22</b>매</p>
             </div>
-            <p class="be-desc" id="be-desc">남은 매수가 42매 이하로 줄면 전량 인수가 본전 이상입니다.</p>
-            <p class="be-sub" id="be-sub">현재 80매 · 38매 더 줄어야 본전</p>
+            <p class="be-desc" id="be-desc">지금 잔여 20매는 손익분기(22매) 이하 — 전량 인수가 본전 이상입니다.</p>
+            <p class="be-sub" id="be-sub">현재 20매 · 손익분기까지 여유 2매</p>
           </div>
           <p class="formula-note">
             계산식 — 상위상 회수 Σ(잔여 × 시세) + 라스트원 + 하위상 × 평균 시세, 비용 = 잔여 × 1회 가격.
@@ -382,6 +380,32 @@
 
       </div>
     </div>
+  </section>
+
+  <!-- ================= 상황 맞춤 쿠팡 파트너스 (계산기 본연 기능 뒤에 배치) ================= -->
+  <section class="wrap promo-block">
+    <div class="promo-strip">
+      <a class="promo-btn" data-coupang-slot="price-compare" rel="sponsored noopener noreferrer" target="_blank"
+         href="https://link.coupang.com/a/jnblFXG0pE">
+        <span class="pb-emoji" aria-hidden="true">🛒</span>
+        <span class="pb-body">
+          <b>단품 시세 비교</b>
+          <small>뽑기 전 가격 확인</small>
+        </span>
+      </a>
+      <a class="promo-btn" data-coupang-slot="display-case" rel="sponsored noopener noreferrer" target="_blank"
+         href="https://link.coupang.com/a/jnbu4hLRVQ">
+        <span class="pb-emoji" aria-hidden="true">✨</span>
+        <span class="pb-body">
+          <b>아크릴 진열장</b>
+          <small>뽑은 상 보관</small>
+        </span>
+      </a>
+    </div>
+    <p class="promo-note">
+      <span class="promo-hint" id="promo-hint">환수율을 계산하고 있어요.</span>
+      쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.
+    </p>
   </section>
 
   <!-- ================= 광고 ================= -->
@@ -409,11 +433,21 @@
         <span class="bc-arrow" aria-hidden="true">→</span>
       </a>
 
+      <div class="install-box" id="install-box">
+        <button type="button" class="install-btn" id="install-btn">
+          <span class="ib-ico" aria-hidden="true">📲</span>
+          <span class="ib-body">
+            <b>홈 화면에 추가 (앱처럼 1초 실행)</b>
+            <small>주소창 없이 전체 화면으로 열립니다</small>
+          </span>
+          <span class="ib-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+
       <div class="links-head">
         <h2>쿠지 가이드 4부작</h2>
         <p>계산기와 함께 보면 판 읽는 속도가 붙습니다.</p>
-      </div>
-      <div class="link-grid">
+      </div>      <div class="link-grid">
         <a class="link-card" href="https://blog.naver.com/hobbyking14/224490522524" target="_blank" rel="noopener noreferrer">
           <span class="link-no">①</span>
           <span class="link-body"><b>이치방쿠지 뜻 · 자체 쿠지 차이</b><small>꽝 없는 뽑기의 구조부터</small></span>
@@ -481,6 +515,14 @@
     <p class="copyright">© 취미왕 블로그 · hobbyking14</p>
   </div>
 </footer>
+
+<div class="install-tip" id="install-tip" role="status" aria-live="polite" hidden>
+  <div class="it-body">
+    <b>홈 화면에 추가</b>
+    <p id="install-tip-text"></p>
+  </div>
+  <button type="button" class="it-close" id="install-tip-close" aria-label="안내 닫기">✕</button>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </main>

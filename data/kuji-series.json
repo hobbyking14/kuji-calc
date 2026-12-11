@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updatedAt": "2026-12-10",
+    "updatedAt": "2026-12-11",
     "title": "인기·신작 이치방쿠지 라인업",
     "sourceNote": "상품명·발매일·일본 가격은 반다이스피리츠 공식(1kuji.com) 기준입니다.",
     "estimateNote": "총 매수와 등급별 수량은 공식 미공개 항목이라 표준 80매 구성으로 가정했고, 중고 시세는 국내 거래 호가를 참고한 값입니다.",
@@ -10,7 +10,10 @@
       "https://1kuji.com/products/onep105",
       "https://1kuji.com/products/jujutsu19",
       "https://1kuji.com/products/shingeki13",
-      "https://1kuji.com/products/chiikawa4"
+      "https://1kuji.com/products/chiikawa4",
+      "https://1kuji.com/products/db_fa3/",
+      "https://1kuji.com/products/myhero48",
+      "https://1kuji.com/products/haikyu32"
     ]
   },
   "series": [
@@ -228,6 +231,135 @@
       "low": 3000,
       "note": "2026년 신작 없음 · 2025년 9월 최신 탄, 하위상 물량이 많은 구성",
       "chipLabel": "치이카와"
+    },
+    {
+      "id": "dragonball-fa3",
+      "badge": "hot",
+      "badgeLabel": "🔥 HOT",
+      "title": "드래곤볼 Fantastic Adventure 3",
+      "titleJp": "一番くじ ドラゴンボール Fantastic Adventure 3",
+      "release": "2026-11-28",
+      "releaseLabel": "2026.11.28 발매",
+      "priceJpy": 800,
+      "priceKrw": 13000,
+      "totalTickets": 80,
+      "officialUrl": "https://1kuji.com/products/db_fa3/",
+      "grades": [
+        {
+          "id": "A",
+          "name": "A상",
+          "item": "손오공&부르마&우론 우마왕의 차 피규어",
+          "qty": 1,
+          "price": 85000
+        },
+        {
+          "id": "B",
+          "name": "B상",
+          "item": "런치 티슈케이스",
+          "qty": 2,
+          "price": 35000
+        },
+        {
+          "id": "C",
+          "name": "C상",
+          "item": "도화지풍 블랭킷",
+          "qty": 3,
+          "price": 18000
+        }
+      ],
+      "lastOne": {
+        "item": "손오공&부르마 피규어 (약 17cm)",
+        "price": 95000
+      },
+      "low": 3000,
+      "note": "12/1 온라인 판매 시작 · 라스트원은 더블찬스와 동일 상품",
+      "chipLabel": "드래곤볼"
+    },
+    {
+      "id": "myhero-women",
+      "badge": "new",
+      "badgeLabel": "🆕 신작",
+      "title": "나의 히어로 아카데미아 ~그녀들의 이야기~",
+      "titleJp": "一番くじ 僕のヒーローアカデミア -彼女たちの物語-",
+      "release": "2026-11-30",
+      "releaseLabel": "2026.11.30 발매",
+      "priceJpy": 850,
+      "priceKrw": 13000,
+      "totalTickets": 80,
+      "officialUrl": "https://1kuji.com/products/myhero48",
+      "grades": [
+        {
+          "id": "A",
+          "name": "A상",
+          "item": "우라라카 오차코 MASTERLISE",
+          "qty": 1,
+          "price": 60000
+        },
+        {
+          "id": "B",
+          "name": "B상",
+          "item": "아스이 츠유 MASTERLISE",
+          "qty": 1,
+          "price": 45000
+        },
+        {
+          "id": "C",
+          "name": "C상",
+          "item": "하가쿠레 토오루 MASTERLISE",
+          "qty": 2,
+          "price": 40000
+        }
+      ],
+      "lastOne": {
+        "item": "토가 히미코 MASTERLISE (약 23cm)",
+        "price": 120000
+      },
+      "low": 3500,
+      "note": "여성 캐릭터 MASTERLISE 4인방 · 공식숍·온라인 중심 판매",
+      "chipLabel": "히어로아카"
+    },
+    {
+      "id": "haikyu-karasuno",
+      "badge": "hot",
+      "badgeLabel": "🔥 HOT",
+      "title": "하이큐!! ~카라스노의 미래~",
+      "titleJp": "一番くじ ハイキュー!! -烏野の未来-",
+      "release": "2026-08-15",
+      "releaseLabel": "2026.08.15 발매",
+      "priceJpy": 790,
+      "priceKrw": 12000,
+      "totalTickets": 80,
+      "officialUrl": "https://1kuji.com/products/haikyu32",
+      "grades": [
+        {
+          "id": "A",
+          "name": "A상",
+          "item": "히나타 쇼요 피규어 (약 16cm)",
+          "qty": 1,
+          "price": 55000
+        },
+        {
+          "id": "B",
+          "name": "B상",
+          "item": "카게야마 토비오 피규어 (약 18cm)",
+          "qty": 1,
+          "price": 50000
+        },
+        {
+          "id": "C",
+          "name": "C상",
+          "item": "야마구치 타다시 피규어 (약 17cm)",
+          "qty": 2,
+          "price": 40000
+        }
+      ],
+      "lastOne": {
+        "item": "츠키시마 케이 피규어 (약 20cm)",
+        "price": 85000
+      },
+      "low": 3000,
+      "note": "8/19 하이큐의 날 기념 탄 · 야마구치 첫 피규어화",
+      "chipLabel": "하이큐"
     }
   ]
 }
